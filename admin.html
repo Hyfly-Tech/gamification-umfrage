@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Auswertung · Gamification-Experiment</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:light;
@@ -492,6 +493,15 @@ function renderGami(C){
   const reached = sB.filter(s => s.maxIdx >= 0);
   const badgeDist = {}; sB.forEach(s => s.events.filter(e => e.event_type === 'badge_earned').forEach(e => { const k = e.detail?.badge; badgeDist[k] = (badgeDist[k] || 0) + 1; }));
   const comp = sB.filter(s => s.completed), incomp = sB.filter(s => !s.completed);
+  const GX = { points_awarded: 'Punkte erhalten', level_up: 'Level-Aufstieg', combo_up: 'Combo-Stufe erreicht', combo_lost: 'Combo verloren (übersprungen)',
+    blitz_bonus: 'Blitz-Bonus', sticker_earned: 'Sticker erhalten', badge_earned: 'Abzeichen erhalten', badge_toast_click: 'Abzeichen-Hinweis angeklickt',
+    badge_panel_open: 'Abzeichen-Übersicht geöffnet', quests_panel_open: 'Quest-Übersicht geöffnet', quest_complete: 'Quest erfüllt', quest_toast_click: 'Quest-Hinweis angeklickt',
+    sticker_album_open: 'Sticker-Album geöffnet', chest_shown: 'Schatztruhe angezeigt', chest_open: 'Schatztruhe geöffnet', chest_skip: 'Schatztruhe ignoriert',
+    wheel_spin: 'Glücksrad gedreht', wheel_skip: 'Glücksrad ausgelassen', mascot_click: 'Maskottchen angeklickt', sound_toggle: 'Ton umgeschaltet',
+    milestone: 'Meilenstein erreicht', game_start: 'Minispiel gestartet', game_replay: 'Minispiel wiederholt' };
+  const gxRows = Object.entries(GX).map(([k, label]) => { const c = reached.map(s => s.events.filter(e => e.event_type === k).length);
+    return `<tr><td>${label} <span class="muted small">${k}</span></td><td class="n">${pct(c.filter(x => x > 0).length, reached.length)}</td><td class="n">${nf(mean(c), 2)}</td></tr>`; }).join('');
+  const ghostEnd = comp.map(s => s.events.find(e => e.event_type === 'complete')?.detail?.ghost_lead).filter(x => x != null);
   $('#secGami').innerHTML = `<h2>Interaktionen mit Gamification-Elementen (nur B)</h2>
     <div class="kpis">
       <div class="kpi"><div class="lab">Punkte (Ø, abgeschlossen)</div><div class="val">${nf(mean(comp.map(s => s.points).filter(x => x != null)), 0)}</div></div>
@@ -505,8 +515,11 @@ function renderGami(C){
         <tr><td>Ø Punkte bei Abschluss</td><td class="n">${nf(mean(comp.map(s => s.points).filter(x => x != null)), 0)}</td></tr>
         <tr><td>Ø Punkte beim Abbruch</td><td class="n">${nf(mean(incomp.map(s => s.points).filter(x => x != null)), 0)}</td></tr>
         <tr><td>Ø Übersicht-Öffnungen pro Person</td><td class="n">${nf(mean(reached.map(s => s.badge_panel_opens)), 2)}</td></tr>
+        <tr><td>Geist im Ziel geschlagen</td><td class="n">${pct(ghostEnd.filter(x => x >= 0).length, ghostEnd.length)}</td></tr>
       </tbody></table></div>
-    </div>`;
+    </div>
+    <h3>Nutzung aller Spielelemente</h3>
+    <div class="tablewrap"><table><thead><tr><th>Element / Event</th><th class="n">Personen mit ≥ 1</th><th class="n">Ø pro Person</th></tr></thead><tbody>${gxRows}</tbody></table></div>`;
 }
 
 function renderAnswers(C){
