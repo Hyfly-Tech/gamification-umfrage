@@ -107,6 +107,7 @@ details summary{cursor:pointer;font-weight:600}
     <div class="card">
       <div class="filters">
         <label><input type="checkbox" id="fTest" checked> Testteilnahmen (?v=A / ?v=B) ausschließen</label>
+        <label><input type="checkbox" id="fSim"> Simulierte Teilnahmen (Version „sim-…“) ausschließen</label>
         <label><input type="checkbox" id="fComplete"> Nur vollständige Teilnahmen in Antwort- &amp; Qualitätsanalysen</label>
         <label><input type="checkbox" id="fBias"> Bias-Frage <span class="tag bias" id="biasTag">Q11</span> aus Auswertung &amp; Export ausschließen</label>
       </div>
@@ -161,7 +162,7 @@ $('#loginForm').addEventListener('submit', async e => {
 });
 $('#logoutBtn').onclick = () => { PW = null; RAW = null; DATA = null; location.reload(); };
 $('#reloadBtn').onclick = async () => { const b = $('#reloadBtn'); b.disabled = true; try { await fetchData(); renderAll(); } catch (e) { alert(e.message); } b.disabled = false; };
-['fTest', 'fComplete', 'fBias'].forEach(id => $('#' + id).addEventListener('change', renderAll));
+['fTest', 'fSim', 'fComplete', 'fBias'].forEach(id => $('#' + id).addEventListener('change', renderAll));
 
 async function fetchData(){
   if (!CFG.endpoint || /DEINE_SCRIPT_ID/.test(CFG.endpoint)) throw new Error('In index.html ist noch kein Endpunkt (Apps-Script-URL) eingetragen.');
@@ -300,7 +301,8 @@ document.addEventListener('mousemove', e => {
 function current(){
   const D = build();
   const exTest = $('#fTest').checked, onlyComplete = $('#fComplete').checked, exBias = $('#fBias').checked;
-  const all = D.sessions.filter(s => !(exTest && s.forced));
+  const exSim = $('#fSim').checked;
+  const all = D.sessions.filter(s => !(exTest && s.forced) && !(exSim && /^sim-/.test(s.app_version || '')));
   const ana = onlyComplete ? all.filter(s => s.completed) : all;
   const qs = QS.filter(q => !(exBias && q.bias));
   return { D, all, ana, qs, exBias, onlyComplete, by: (arr, v) => arr.filter(s => s.variant === v) };
@@ -353,7 +355,7 @@ function renderOverview(C){
   const devTxt = arr => devs.map(d => `${{ mobile: 'Smartphone', tablet: 'Tablet', desktop: 'Computer' }[d]} ${arr.filter(s => s.device_type === d).length}`).join(' · ');
   const tests = C.D.sessions.filter(s => s.forced).length;
   $('#secOverview').innerHTML = `<h2>Überblick: Version A (klassisch) vs. B (gamifiziert)</h2>
-    <p class="muted small">${C.all.length} Teilnahmen in der Auswertung${tests ? ` · ${tests} Testteilnahmen ${$('#fTest').checked ? 'ausgeschlossen' : 'enthalten'}` : ''}${C.D.orphans ? ` · ${C.D.orphans} verwaiste Datensätze ignoriert` : ''}.
+    <p class="muted small">${C.all.length} Teilnahmen in der Auswertung${tests ? ` · ${tests} Testteilnahmen ${$('#fTest').checked ? 'ausgeschlossen' : 'enthalten'}` : ''}${(() => { const n = C.D.sessions.filter(s => /^sim-/.test(s.app_version || '')).length; return n ? ` · ${n} simulierte Teilnahmen ${$('#fSim').checked ? 'ausgeschlossen' : 'enthalten'}` : ''; })()}${C.D.orphans ? ` · ${C.D.orphans} verwaiste Datensätze ignoriert` : ''}.
     p-Werte: Chi²-Test (Anteile) bzw. Welch-t-Test (Mittelwerte), explorativ und ohne Korrektur für multiples Testen.</p>
     <div class="kpis">
       <div class="kpi"><div class="lab"><i class="legend sw-a" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 0"></i>A gestartet / abgeschlossen</div><div class="val">${A.length} <span>/ ${cA.length}</span></div></div>

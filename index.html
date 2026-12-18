@@ -520,9 +520,12 @@ const DEF = JSON.parse($('#survey-definition').textContent);
 const QS = DEF.questions;
 const QIDX = Object.fromEntries(QS.map((q, i) => [q.id, i]));
 const FIRST_FEEDBACK = QS.findIndex(q => q.section === 'feedback');
-const STATE_KEY = 'gx_survey_state_v1';
-const QUEUE_KEY = 'gx_survey_queue_v1';
 const params = new URLSearchParams(location.search);
+// ?sim=1 kennzeichnet simulierte Teilnahmen (app_version "sim-…"); ?ns=… trennt den lokalen Speicher paralleler Simulationen
+const SIM = params.has('sim');
+const NS = (params.get('ns') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
+const STATE_KEY = 'gx_survey_state_v1' + (NS ? ':' + NS : '');
+const QUEUE_KEY = 'gx_survey_queue_v1' + (NS ? ':' + NS : '');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const store = {
@@ -1536,7 +1539,7 @@ function renderConsent(){
     S.consented = true; S.startedAt = new Date().toISOString(); S.screen = 'q'; S.idx = 0; save();
     DB.add('sessions', { id: S.sid, variant: S.variant, forced_variant: S.forced, started_at: S.startedAt,
       device_type: device(), viewport: viewportClass(), touch: matchMedia('(pointer: coarse)').matches,
-      reduced_motion: REDUCED, app_version: CFG.appVersion || '' });
+      reduced_motion: REDUCED, app_version: (SIM ? 'sim-' : '') + (CFG.appVersion || '') });
     ev('consent', null, { variant: S.variant });
     DB.flush();
     render();
