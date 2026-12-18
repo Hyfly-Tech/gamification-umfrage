@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Umfrage: Einkaufen &amp; Konsum</title>
+
+<!-- =====================================================================
+     KONFIGURATION – hier die Web-App-URL des Google-Apps-Scripts eintragen.
+     Die URL ist kein Geheimnis: Sie erlaubt nur das Anhängen von Daten.
+     ===================================================================== -->
+<script type="application/json" id="survey-config">
+{
+  "endpoint": "https://script.google.com/macros/s/AKfycbyb8nVBXV5zT4pkJyCZ3zbBBLwJOnCZe_Mg6WmwO4CAGDquInE1w1DS1oD8P8K1kfU4oA/exec",
+  "appVersion": "1.0.0",
+  "contact": ""
+}
+</script>
+
+<!-- =====================================================================
+     FRAGEBOGEN – einzige Quelle für Fragen & Antworten (admin.html liest ihn mit).
+     Typen: single | multi | scale | slider | text
+     Option-Werte ("v") nicht nachträglich ändern, sonst passen alte Daten nicht mehr.
+     "bias": true markiert die Frage, die in Version B als Minispiel erscheint.
+     ===================================================================== -->
+<script type="application/json" id="survey-definition">
+{
+  "sections": {
+    "konsum":   "Teil 1 · Einkaufen & Konsum",
+    "feedback": "Teil 2 · Deine Meinung zur Umfrage"
+  },
+  "scale5": ["Trifft gar nicht zu", "Trifft eher nicht zu", "Teils, teils", "Trifft eher zu", "Trifft voll zu"],
+  "questions": [
+    { "id": "Q01", "section": "konsum", "type": "single",
+      "text": "Wie oft kaufst du Lebensmittel ein?",
+      "options": [
+        {"v": "daily", "l": "(Fast) täglich"},
+        {"v": "several_week", "l": "Mehrmals pro Woche"},
+        {"v": "once_week", "l": "Etwa einmal pro Woche"},
+        {"v": "less", "l": "Seltener"}
+      ]},
+    { "id": "Q02", "section": "konsum", "type": "single",
+      "text": "Wo kaufst du überwiegend Lebensmittel ein?",
+      "options": [
+        {"v": "discounter", "l": "Discounter (z. B. Aldi, Lidl)"},
+        {"v": "supermarket", "l": "Supermarkt (z. B. Edeka, Rewe)"},
+        {"v": "organic", "l": "Bio-Markt oder Hofladen"},
+        {"v": "market", "l": "Wochenmarkt"},
+        {"v": "online", "l": "Online-Lieferdienst"}
+      ]},
+    { "id": "Q03", "section": "konsum", "type": "multi", "max": 3,
+      "text": "Was ist dir beim Einkaufen am wichtigsten?", "hint": "Bis zu 3 Antworten",
+      "options": [
+        {"v": "price", "l": "Niedriger Preis"},
+        {"v": "quality", "l": "Qualität"},
+        {"v": "regional", "l": "Regionale Herkunft"},
+        {"v": "sustainable", "l": "Bio / Nachhaltigkeit"},
+        {"v": "brand", "l": "Bekannte Marke"},
+        {"v": "packaging", "l": "Wenig Verpackung"},
+        {"v": "deals", "l": "Angebote & Rabatte"}
+      ]},
+    { "id": "Q04", "section": "konsum", "type": "scale",
+      "text": "„Ich plane meine Einkäufe im Voraus, z. B. mit einer Einkaufsliste.“" },
+    { "id": "Q05", "section": "konsum", "type": "single",
+      "text": "Wie bezahlst du im Geschäft meistens?",
+      "options": [
+        {"v": "cash", "l": "Bargeld"},
+        {"v": "debit", "l": "Girokarte / Debitkarte"},
+        {"v": "credit", "l": "Kreditkarte"},
+        {"v": "mobile", "l": "Smartphone oder Smartwatch"},
+        {"v": "mixed", "l": "Ganz unterschiedlich"}
+      ]},
+    { "id": "Q06", "section": "konsum", "type": "slider", "min": 0, "max": 100, "step": 5, "unit": "%",
+      "text": "Welcher Anteil deiner Kleidungs- und Schuhkäufe findet online statt?",
+      "hint": "Schieberegler bewegen – 0 % = nie online, 100 % = nur online" },
+    { "id": "Q07", "section": "konsum", "type": "single",
+      "text": "Wie oft kaufst du spontan etwas, das du eigentlich nicht geplant hattest?",
+      "options": [
+        {"v": "never", "l": "Nie"},
+        {"v": "rarely", "l": "Selten"},
+        {"v": "sometimes", "l": "Manchmal"},
+        {"v": "often", "l": "Oft"},
+        {"v": "very_often", "l": "Sehr oft"}
+      ]},
+    { "id": "Q08", "section": "konsum", "type": "scale",
+      "text": "„Nachhaltigkeit beeinflusst meine Kaufentscheidungen stark.“" },
+    { "id": "Q09", "section": "konsum", "type": "scale", "attention": 2,
+      "text": "Damit wir sehen, dass du die Fragen liest: Bitte wähle hier „Trifft eher nicht zu“." },
+    { "id": "Q10", "section": "konsum", "type": "single",
+      "text": "Wie viel gibst du pro Monat ungefähr für Kleidung und Schuhe aus?",
+      "options": [
+        {"v": "lt25", "l": "Unter 25 €"},
+        {"v": "25to50", "l": "25 bis 50 €"},
+        {"v": "50to100", "l": "50 bis 100 €"},
+        {"v": "100to200", "l": "100 bis 200 €"},
+        {"v": "gt200", "l": "Mehr als 200 €"},
+        {"v": "na", "l": "Keine Angabe"}
+      ]},
+    { "id": "Q11", "section": "konsum", "type": "single", "bias": true,
+      "text": "Was würdest du am ehesten gebraucht statt neu kaufen?",
+      "options": [
+        {"v": "clothes", "l": "Kleidung"},
+        {"v": "electronics", "l": "Elektronik"},
+        {"v": "furniture", "l": "Möbel"},
+        {"v": "books", "l": "Bücher & Medien"},
+        {"v": "sports", "l": "Fahrrad & Sportgeräte"},
+        {"v": "none", "l": "Nichts davon"}
+      ]},
+    { "id": "Q12", "section": "konsum", "type": "multi",
+      "text": "Welche Informationsquellen nutzt du vor größeren Anschaffungen?", "hint": "Mehrere Antworten möglich",
+      "options": [
+        {"v": "reviews", "l": "Online-Bewertungen"},
+        {"v": "comparison", "l": "Vergleichsportale"},
+        {"v": "tests", "l": "Testberichte (z. B. Stiftung Warentest)"},
+        {"v": "friends", "l": "Freunde & Familie"},
+        {"v": "social", "l": "Social Media / Influencer"},
+        {"v": "store", "l": "Beratung im Geschäft"},
+        {"v": "nothing", "l": "Ich informiere mich nicht vorher"}
+      ]},
+    { "id": "Q13", "section": "konsum", "type": "scale",
+      "text": "„Bevor ich etwas für mehr als 50 € kaufe, vergleiche ich Preise.“" },
+    { "id": "Q14", "section": "konsum", "type": "single",
+      "text": "Wie viele kostenpflichtige Abos (Streaming, Apps, Boxen usw.) hast du aktuell?",
+      "options": [
+        {"v": "none", "l": "Keine"},
+        {"v": "one_two", "l": "1 bis 2"},
+        {"v": "three_four", "l": "3 bis 4"},
+        {"v": "five_plus", "l": "5 oder mehr"},
+        {"v": "unknown", "l": "Weiß ich nicht genau"}
+      ]},
+    { "id": "Q15", "section": "konsum", "type": "text", "maxLength": 1000,
+      "text": "Was war dein letzter Kauf, den du bereut hast – und warum?",
+      "hint": "Freitext, ein bis zwei Sätze reichen" },
+
+    { "id": "F01", "section": "feedback", "type": "scale", "text": "„Das Ausfüllen der Umfrage hat mir Spaß gemacht.“" },
+    { "id": "F02", "section": "feedback", "type": "scale", "text": "„Ich war motiviert, die Umfrage bis zum Ende auszufüllen.“" },
+    { "id": "F03", "section": "feedback", "type": "scale", "text": "„Die Fragen waren klar und verständlich.“" },
+    { "id": "F04", "section": "feedback", "type": "scale", "text": "„Die Bedienung der Umfrage war einfach.“" },
+    { "id": "F05", "section": "feedback", "type": "scale", "text": "„Ich habe meine Antworten sorgfältig gegeben.“" },
+    { "id": "F06", "section": "feedback", "type": "single",
+      "text": "Wie zufrieden bist du insgesamt mit dieser Umfrage?",
+      "options": [
+        {"v": "1", "l": "Sehr unzufrieden"},
+        {"v": "2", "l": "Eher unzufrieden"},
+        {"v": "3", "l": "Teils, teils"},
+        {"v": "4", "l": "Eher zufrieden"},
+        {"v": "5", "l": "Sehr zufrieden"}
+      ]},
+    { "id": "F07", "section": "feedback", "type": "single",
+      "text": "Würdest du an einer ähnlich gestalteten Umfrage wieder teilnehmen?",
+      "options": [
+        {"v": "yes", "l": "Ja"},
+        {"v": "maybe", "l": "Vielleicht"},
+        {"v": "no", "l": "Nein"}
+      ]},
+    { "id": "F08", "section": "feedback", "type": "text", "maxLength": 1000,
+      "text": "Möchtest du uns noch etwas zur Umfrage mitteilen?", "hint": "Optional" }
+  ]
+}
+</script>
+
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text:#1b1f27; --muted:#5d6675; --line:#dfe3ea; --bg:#f4f5f7; --card:#fff;
+  --accent:#2f5bd3; --accent-ink:#fff; --accent-soft:#e9effc; --danger:#c2412d;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:17px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- Grundlayout (beide Versionen) ---------- */
+header.top{padding:14px 20px;display:flex;align-items:center;gap:12px;min-height:58px}
+header.top .brand{font-weight:650;font-size:15px;letter-spacing:.01em;color:var(--muted)}
+header.top .spacer{flex:1}
+main{flex:1;display:flex;justify-content:center;padding:8px 16px 28px}
+.card{background:var(--card);width:100%;max-width:680px;border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:28px 28px 22px;display:flex;flex-direction:column;position:relative}
+.section-label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+h1{font-size:26px;line-height:1.25;margin:0 0 12px}
+h2.qtext{font-size:21px;line-height:1.35;margin:0 0 6px;font-weight:650}
+.hint{color:var(--muted);font-size:15px;margin:0 0 18px}
+.qbody{margin-top:14px;flex:1}
+p{margin:0 0 12px}
+.small{font-size:14px;color:var(--muted)}
+
+.options{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;border:1.5px solid var(--line);
+  border-radius:11px;background:#fff;cursor:pointer;min-height:52px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#b9c2d2}
+.opt .mark{flex:none;width:20px;height:20px;border:2px solid #9aa4b5;border-radius:50%;display:grid;place-items:center}
+.opt.multi .mark{border-radius:5px}
+.opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-checked="true"] .mark{border-color:var(--accent);background:var(--accent)}
+.opt[aria-checked="true"] .mark::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.opt.multi[aria-checked="true"] .mark::after{width:10px;height:6px;border-radius:0;background:none;border:2.5px solid #fff;
+  border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale .opt{flex-direction:column;justify-content:flex-start;text-align:center;padding:12px 6px;gap:8px;font-size:14px;line-height:1.25;min-height:96px}
+@media (max-width:560px){
+  .scale{grid-template-columns:1fr}
+  .scale .opt{flex-direction:row;text-align:left;min-height:50px;font-size:16px;padding:12px 16px}
+}
+.slider-wrap{padding:18px 4px 6px}
+.slider-val{font-size:34px;font-weight:700;text-align:center;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.slider-val.untouched{color:#a3abb8;font-size:18px;font-weight:500;padding:12px 0}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+input[type=range].untouched{opacity:.55}
+.slider-ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+textarea{width:100%;min-height:140px;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;font:inherit;resize:vertical}
+textarea:focus{border-color:var(--accent);outline:none}
+.counter{text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+
+.nav{display:flex;align-items:center;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.nav .grow{flex:1}
+.btn{border:0;border-radius:10px;padding:12px 22px;font-weight:600;cursor:pointer;min-height:48px;background:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--muted);padding:12px 12px;white-space:nowrap}
+.btn.ghost:hover{color:var(--text)}
+.btn.secondary{background:#eef1f5;color:var(--text)}
+.btn.big{width:100%;font-size:18px;min-height:54px}
+@media (max-width:560px){
+  .card{padding:22px 18px 16px}
+  h2.qtext{font-size:19px}
+  .nav{gap:4px}.btn.ghost{padding:12px 8px}.btn{padding:12px 18px}
+  .nav{position:sticky;bottom:0;background:var(--card);margin:20px -18px -16px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 var(--radius) var(--radius)}
+}
+
+.privacy{background:#f7f8fa;border:1px solid var(--line);border-radius:11px;padding:16px 18px;font-size:15px;max-height:none}
+.privacy h3{font-size:15px;margin:14px 0 4px}
+.privacy h3:first-child{margin-top:0}
+.privacy ul{margin:4px 0 0;padding-left:20px}
+.privacy li{margin:2px 0}
+.consent-actions{display:grid;gap:10px;margin-top:20px}
+.notice{background:#fff7e6;border:1px solid #f3d08a;color:#6b4a00;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#eef1f5;padding:2px 8px;border-radius:6px;font-size:15px}
+.debrief{background:#f7f8fa;border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;margin:18px 0}
+footer.foot{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 18px}
+footer.foot a{color:inherit}
+
+/* ======================================================================
+   VERSION B – Gamification
+   ====================================================================== */
+body.v-B{--accent:#6a4ce2;--accent-soft:#f0ecff;background:linear-gradient(160deg,#efeaff 0%,#fdf0f6 55%,#fff6ea 100%) fixed}
+.v-B header.top{padding-bottom:6px}
+.score{display:none}
+.v-B.in-survey .score{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px 6px 8px;box-shadow:var(--shadow);font-weight:700;font-variant-numeric:tabular-nums}
+.score .coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f2a600 70%);display:grid;place-items:center;font-size:13px;color:#7a4b00}
+.score.bump{animation:bump .45s ease}
+@keyframes bump{30%{transform:scale(1.18)}100%{transform:scale(1)}}
+.badge-btn{display:none}
+.v-B.in-survey .badge-btn{display:flex;align-items:center;gap:6px;background:#fff;border:0;border-radius:999px;padding:7px 14px;box-shadow:var(--shadow);cursor:pointer;font-weight:600;font-size:15px}
+.progress{display:none}
+.v-B.in-survey .progress{display:block;max-width:680px;margin:0 auto 10px;padding:0 16px;width:100%}
+.progress .bar{position:relative;height:12px;background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px #e4def8;overflow:visible}
+.progress .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,#6a4ce2,#ee7fac);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.progress .ms{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:2px solid #d9d1f7;display:grid;place-items:center;font-size:11px;transition:all .3s}
+.progress .ms.hit{background:#f2a600;border-color:#f2a600;color:#fff;transform:scale(1.1)}
+.progress .meta{display:flex;justify-content:space-between;font-size:13px;color:#5b4e8a;margin-top:6px;font-weight:600}
+.v-B .card{border:1px solid #ebe5ff}
+.v-B .opt[aria-checked="true"]{animation:pop .28s ease}
+@keyframes pop{40%{transform:scale(1.025)}100%{transform:scale(1)}}
+.v-B .btn:not(.ghost):not(.secondary){background:linear-gradient(90deg,#6a4ce2,#8b5cf6)}
+.float-pts{position:fixed;pointer-events:none;font-weight:800;color:#6a4ce2;font-size:22px;z-index:60;animation:floatUp 1.1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.1)}}
+.toast{display:none}
+.v-B .toast{display:flex;visibility:hidden;position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);background:#1f1640;color:#fff;border-radius:16px;padding:12px 18px 12px 12px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(31,22,64,.35);z-index:70;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),visibility .45s;max-width:calc(100% - 32px);min-width:min(300px, calc(100% - 32px));cursor:pointer;border:0;text-align:left}
+.v-B .toast.show{transform:translate(-50%,0);visibility:visible}
+.toast .ic{font-size:30px;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.toast b{display:block;font-size:15px}.toast span{font-size:14px;opacity:.85}
+.panel-bg{position:fixed;inset:0;background:rgba(20,14,40,.45);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.panel-bg.open{display:flex}
+@media (min-width:600px){.panel-bg{align-items:center}}
+.panel{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:22px;max-height:80vh;overflow:auto}
+@media (min-width:600px){.panel{border-radius:18px}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.bdg{border:1.5px solid #ebe5ff;border-radius:12px;padding:12px;text-align:center;font-size:14px}
+.bdg .ic{font-size:30px;display:block}
+.bdg.locked{filter:grayscale(1);opacity:.45}
+.bdg b{display:block;margin-top:4px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.end-stats{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}
+.end-stats div{flex:1;min-width:120px;background:#f6f3ff;border-radius:12px;padding:12px;text-align:center}
+.end-stats b{display:block;font-size:26px;color:#6a4ce2}
+
+/* ---------- Minispiel (nur Version B, Bias-Frage) ---------- */
+.game{position:relative;height:340px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 30% 20%,#2b1f63,#140f33);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+@media (max-width:560px){.game{height:300px}}
+.game .bub{position:absolute;left:0;top:0;border-radius:50%;border:0;padding:4px;display:grid;place-items:center;text-align:center;color:#fff;
+  font-weight:700;line-height:1.1;cursor:pointer;will-change:transform;box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.35)}
+.game .timer{position:absolute;left:0;top:0;height:5px;background:#f2a600;transition:width .1s linear;z-index:50}
+.game .hud{position:absolute;right:10px;top:12px;color:#fff;font-size:13px;font-weight:600;opacity:.8;z-index:50;pointer-events:none}
+.game .start{position:absolute;inset:0;display:grid;place-items:center;z-index:60;background:rgba(20,15,51,.55)}
+.game-result{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:14px;background:#f6f3ff;border-radius:12px}
+.game-result .grow{flex:1;min-width:160px}
+.miss{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:missA .5s ease-out forwards;pointer-events:none;z-index:55}
+@keyframes missA{to{transform:scale(2.2);opacity:0}}
+.v-A .game{display:none}
+
+@media (prefers-reduced-motion: reduce){
+  .v-B .opt[aria-checked="true"],.score.bump{animation:none}
+  .progress .fill{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Umfrage · Einkaufen &amp; Konsum</div>
+  <div class="spacer"></div>
+  <button class="badge-btn" id="badgeBtn" type="button" data-track="badge_panel" aria-haspopup="dialog">🏅 <span id="badgeCount">0</span></button>
+  <div class="score" id="score" aria-live="polite"><span class="coin">★</span><span id="scoreVal">0</span></div>
+</header>
+<div class="progress" id="progress" aria-hidden="true">
+  <div class="bar"><div class="fill" id="progFill"></div></div>
+  <div class="meta"><span id="progText"></span><span id="progLevel"></span></div>
+</div>
+<main><div class="card" id="card" aria-live="polite"></div></main>
+<footer class="foot" id="foot">Privates Experiment · <a href="#" id="privacyLink" data-track="privacy_link">Datenschutzhinweis</a></footer>
+
+<div class="panel-bg" id="panelBg" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><div class="panel" id="panel"></div></div>
+<button class="toast" id="toast" type="button" data-track="badge_toast" aria-live="assertive"></button>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+'use strict';
+
+/* ======================================================================
+   Grundlagen
+   ====================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG = JSON.parse($('#survey-config').textContent);
+const DEF = JSON.parse($('#survey-definition').textContent);
+const QS = DEF.questions;
+const QIDX = Object.fromEntries(QS.map((q, i) => [q.id, i]));
+const FIRST_FEEDBACK = QS.findIndex(q => q.section === 'feedback');
+const STATE_KEY = 'gx_survey_state_v1';
+const QUEUE_KEY = 'gx_survey_queue_v1';
+const params = new URLSearchParams(location.search);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+function uuid(){
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+if (params.has('reset')) { store.del(STATE_KEY); store.del(QUEUE_KEY); history.replaceState(null, '', location.pathname); }
+
+/* ======================================================================
+   Zustand + zufällige Zuteilung
+   ====================================================================== */
+let S = store.get(STATE_KEY);
+const forced = ['A','B'].includes((params.get('v') || '').toUpperCase()) ? params.get('v').toUpperCase() : null;
+if (!S || (forced && S.variant !== forced && !S.consented)) {
+  // Einfache Randomisierung 50:50 mit kryptografischem Zufall
+  const r = crypto.getRandomValues(new Uint32Array(1))[0] / 2**32;
+  S = { sid: uuid(), variant: forced || (r < 0.5 ? 'A' : 'B'), forced: !!forced, consented: false,
+        screen: 'consent', idx: 0, q: {}, startedAt: null, startPerf: null,
+        points: 0, badges: [], streak: 0, awarded: {}, milestones: [], transitionShown: false,
+        completed: false, game: {} };
+}
+const B = S.variant === 'B';
+document.body.classList.add('v-' + S.variant);
+const save = () => store.set(STATE_KEY, S);
+save();
+
+function device(){
+  const coarse = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const short = Math.min(screen.width, screen.height);
+  if (navigator.userAgentData && navigator.userAgentData.mobile) return 'mobile';
+  if (coarse && short < 600) return 'mobile';
+  if (coarse && short < 1100) return 'tablet';
+  return 'desktop';
+}
+function viewportClass(){
+  const w = innerWidth;
+  return w < 480 ? 'lt480' : w < 768 ? '480to767' : w < 1024 ? '768to1023' : w < 1440 ? '1024to1439' : 'gte1440';
+}
+// Millisekunden seit Start (überlebt Neuladen, da auf Startzeitpunkt bezogen)
+const tms = () => S.startedAt ? Math.max(0, Date.now() - Date.parse(S.startedAt)) : 0;
+
+/* ======================================================================
+   Datenspeicherung: Warteschlange → Google Apps Script (laufend, mit Wiederholung)
+   ====================================================================== */
+const DB = (() => {
+  const url = CFG.endpoint || '';
+  const enabled = /^https:\/\/script\.google(usercontent)?\.com\//.test(url) && !/DEINE_SCRIPT_ID/.test(url)
+                  || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
+  let queue = store.get(QUEUE_KEY) || [];
+  let busy = false, timer = null, failures = 0;
+  const persist = () => store.set(QUEUE_KEY, queue);
+  function add(table, row){
+    if (!enabled) return;
+    queue.push({ table, row }); persist(); schedule(2500);
+  }
+  function schedule(ms){ if (!timer) timer = setTimeout(() => { timer = null; flush(); }, ms); }
+  function body(items){ return JSON.stringify({ action: 'insert', items }); }
+  async function flush(){
+    if (!enabled || busy || !queue.length) return;
+    busy = true;
+    const batch = queue.slice(0, 150);
+    try {
+      const r = await fetch(url, { method: 'POST', body: body(batch), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      const j = await r.json();
+      if (j.ok) { queue.splice(0, batch.length); failures = 0; }
+      else {
+        failures++;
+        console.warn('Speichern abgelehnt:', j);
+        if (failures >= 5 && /^invalid|too_many|bad_json/.test(j.error)) { queue.splice(0, batch.length); failures = 0; }
+      }
+    } catch (e) { failures++; }
+    busy = false; persist();
+    if (queue.length) schedule(failures ? Math.min(30000, 2000 * 2 ** failures) : 300);
+  }
+  // Beim Verlassen der Seite: alles per sendBeacon losschicken (Server entfernt Dubletten)
+  function beacon(){
+    if (!enabled || !queue.length || !navigator.sendBeacon) return;
+    for (let i = 0; i < queue.length; i += 120) {
+      navigator.sendBeacon(url, new Blob([body(queue.slice(i, i + 120))], { type: 'text/plain;charset=utf-8' }));
+    }
+  }
+  if (queue.length) schedule(800);
+  return { add, flush, beacon, enabled, pending: () => queue.length };
+})();
+
+function ev(type, qid = null, detail = null){
+  if (!S.consented) return;
+  DB.add('events', { id: uuid(), session_id: S.sid, event_type: type, question_id: qid, t_ms: tms(),
+                     detail, client_ts: new Date().toISOString() });
+}
+
+/* ======================================================================
+   Pro-Frage-Paradata
+   ====================================================================== */
+let shownAt = null;           // Zeitpunkt, seit dem die aktuelle Frage sichtbar ist
+function qst(id){ return S.q[id] || (S.q[id] = { answer: null, timeMs: 0, visits: 0, changes: 0, clicks: 0, selected: false }); }
+function stopClock(){
+  const q = QS[S.idx];
+  if (S.screen === 'q' && q && shownAt !== null) { qst(q.id).timeMs += Date.now() - shownAt; }
+  shownAt = null;
+}
+function startClock(){ if (S.screen === 'q' && document.visibilityState === 'visible') shownAt = Date.now(); }
+
+function isAnswered(q, a){
+  if (a === null || a === undefined) return false;
+  if (q.type === 'multi') return Array.isArray(a) && a.length > 0;
+  if (q.type === 'text') return String(a).trim().length > 0;
+  return true;
+}
+function setAnswer(q, value, meta = {}){
+  const st = qst(q.id);
+  const before = st.answer;
+  const same = JSON.stringify(before) === JSON.stringify(value);
+  if (same) return;
+  if (st.selected) { st.changes++; ev('answer_change', q.id, { from: before, to: value, ...meta }); }
+  else { ev('answer_select', q.id, { to: value, ...meta }); }
+  st.selected = isAnswered(q, value) || st.selected;
+  st.answer = value;
+  save();
+  updateNav();
+}
+
+function writeResponse(q, skipped){
+  const st = qst(q.id);
+  DB.add('responses', {
+    id: uuid(), session_id: S.sid, question_id: q.id,
+    answer: skipped ? null : (isAnswered(q, st.answer) ? st.answer : null),
+    skipped: !!skipped, is_bias_question: !!q.bias,
+    time_ms: Math.round(st.timeMs), visits: st.visits, changes: st.changes, clicks: st.clicks,
+    client_ts: new Date().toISOString()
+  });
+}
+
+/* ======================================================================
+   Gamification (nur Version B)
+   ====================================================================== */
+const BADGES = {
+  first:    { ic: '🚀', name: 'Startschuss',     desc: 'Erste Frage beantwortet' },
+  streak5:  { ic: '🔥', name: 'In Fahrt',         desc: '5 Antworten in Folge ohne Überspringen' },
+  half:     { ic: '⛰️', name: 'Halbzeit',         desc: 'Die Hälfte geschafft' },
+  writer:   { ic: '✍️', name: 'Wortkünstler',     desc: 'Eine ausführliche Freitext-Antwort' },
+  catcher:  { ic: '🎯', name: 'Fangkünstler',     desc: 'Antwort im Minispiel gefangen' },
+  feedback: { ic: '💬', name: 'Feedback-Profi',   desc: 'Teil 2 erreicht' },
+  finish:   { ic: '🏆', name: 'Ziel erreicht',    desc: 'Umfrage abgeschlossen' }
+};
+const LEVELS = [[0,'Neuling'],[60,'Entdecker:in'],[140,'Kenner:in'],[220,'Profi'],[300,'Legende']];
+const level = p => LEVELS.filter(l => p >= l[0]).pop()[1];
+
+function addPoints(n, reason, anchorEl){
+  if (!B || !n) return;
+  S.points = Math.max(0, S.points + n); save();
+  ev('points_awarded', QS[S.idx] && S.screen === 'q' ? QS[S.idx].id : null, { amount: n, reason, total: S.points });
+  renderScore(true);
+  if (anchorEl && !REDUCED) {
+    const r = anchorEl.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'float-pts'; f.textContent = (n > 0 ? '+' : '') + n;
+    if (n < 0) f.style.color = '#c2412d';
+    f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top - 6) + 'px';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
+  }
+}
+let toastTimer = null, toastQueue = [];
+function earn(key){
+  if (!B || S.badges.includes(key)) return;
+  S.badges.push(key); save();
+  ev('badge_earned', S.screen === 'q' ? QS[S.idx].id : null, { badge: key, count: S.badges.length });
+  renderScore(false);
+  toastQueue.push(key); if (toastQueue.length === 1) showToast();
+}
+function showToast(){
+  const key = toastQueue[0]; if (!key) return;
+  const b = BADGES[key], t = $('#toast');
+  t.dataset.badge = key;
+  t.innerHTML = `<span class="ic">${b.ic}</span><span><b>Abzeichen: ${esc(b.name)}</b><span>${esc(b.desc)}</span></span>`;
+  t.classList.add('show');
+  ev('badge_toast_shown', null, { badge: key });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); setTimeout(() => { toastQueue.shift(); showToast(); }, 450); }, 2800);
+}
+$('#toast').addEventListener('click', () => { ev('badge_toast_click', null, { badge: $('#toast').dataset.badge }); openBadges('toast'); });
+
+function renderScore(bump){
+  if (!B) return;
+  $('#scoreVal').textContent = S.points;
+  $('#badgeCount').textContent = S.badges.length;
+  if (bump && !REDUCED) { const s = $('#score'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
+}
+function renderProgress(){
+  if (!B) return;
+  const total = QS.length;
+  const done = S.screen === 'end' ? total : Math.min(S.idx, total);
+  const pct = Math.round(done / total * 100);
+  $('#progFill').style.width = pct + '%';
+  const bar = $('#progress .bar');
+  if (!bar.querySelector('.ms')) {
+    [25, 50, 75, 100].forEach(m => { const d = document.createElement('div'); d.className = 'ms'; d.dataset.m = m; d.style.left = m + '%'; d.textContent = m === 100 ? '🏁' : '★'; bar.appendChild(d); });
+  }
+  bar.querySelectorAll('.ms').forEach(d => d.classList.toggle('hit', pct >= +d.dataset.m));
+  $('#progText').textContent = S.screen === 'end' ? 'Geschafft!' : `Frage ${Math.min(S.idx + 1, total)} von ${total} · ${pct} %`;
+  $('#progLevel').textContent = 'Level: ' + level(S.points);
+  [25, 50, 75, 100].forEach(m => {
+    if (pct >= m && !S.milestones.includes(m)) {
+      S.milestones.push(m); save();
+      ev('milestone', null, { pct: m });
+      confetti(m === 100 ? 160 : 60);
+      if (m === 50) earn('half');
+    }
+  });
+}
+function openBadges(source){
+  ev('badge_panel_open', S.screen === 'q' ? QS[S.idx].id : null, { source, earned: S.badges.length });
+  const p = $('#panel');
+  p.innerHTML = `<h2 id="panelTitle" style="margin:0 0 4px">Deine Abzeichen</h2>
+    <p class="small">${S.badges.length} von ${Object.keys(BADGES).length} gesammelt · ${S.points} Punkte · Level ${esc(level(S.points))}</p>
+    <div class="badges">${Object.entries(BADGES).map(([k, b]) =>
+      `<div class="bdg ${S.badges.includes(k) ? '' : 'locked'}"><span class="ic">${b.ic}</span><b>${esc(b.name)}</b>${esc(b.desc)}</div>`).join('')}</div>
+    <button class="btn big" type="button" id="panelClose" data-track="badge_panel_close">Weiter geht's</button>`;
+  $('#panelBg').classList.add('open');
+  $('#panelClose').focus();
+  $('#panelClose').onclick = closeBadges;
+}
+function closeBadges(){ $('#panelBg').classList.remove('open'); ev('badge_panel_close'); }
+$('#badgeBtn').addEventListener('click', () => openBadges('header'));
+$('#panelBg').addEventListener('click', e => { if (e.target.id === 'panelBg') closeBadges(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panelBg').classList.contains('open')) closeBadges(); });
+
+/* Konfetti */
+const cv = $('#confetti'), cx = cv.getContext('2d');
+let parts = [], confRAF = null;
+function confetti(n){
+  if (!B || REDUCED) return;
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  const cols = ['#6a4ce2','#ee7fac','#f2a600','#00b894','#257de0'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35,
+    vx: (Math.random() - .5) * 9, vy: -Math.random() * 9 - 3, r: Math.random() * 6 + 4, c: cols[i % cols.length], a: Math.random() * 6, life: 0 });
+  if (!confRAF) confRAF = requestAnimationFrame(confStep);
+}
+function confStep(){
+  const d = devicePixelRatio; cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life < 140 && p.y < innerHeight + 20);
+  parts.forEach(p => { p.life++; p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += .15;
+    cx.save(); cx.translate(p.x * d, p.y * d); cx.rotate(p.a); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - p.life / 140);
+    cx.fillRect(-p.r * d / 2, -p.r * d / 4, p.r * d, p.r * d / 2); cx.restore(); });
+  confRAF = parts.length ? requestAnimationFrame(confStep) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+}
+
+/* Punkte für eine beantwortete Frage (einmal pro Frage) */
+function rewardAnswer(q, anchor){
+  if (!B) return;
+  const st = qst(q.id);
+  if (S.awarded[q.id]) return;
+  S.awarded[q.id] = true;
+  S.streak++;
+  let pts = 10;
+  if (q.type === 'text') pts += Math.min(10, Math.floor(String(st.answer).trim().length / 10));
+  addPoints(pts, q.type === 'text' ? 'answer+text_bonus' : 'answer', anchor);
+  if (S.streak > 0 && S.streak % 3 === 0) setTimeout(() => addPoints(5, 'streak_' + S.streak, anchor), 350);
+  if (!S.badges.includes('first')) earn('first');
+  if (S.streak >= 5) earn('streak5');
+  if (q.type === 'text' && String(st.answer).trim().length >= 40) earn('writer');
+  save();
+}
+
+/* ======================================================================
+   Bias-Minispiel „Fang deine Antwort“ (nur Version B, Frage mit "bias": true)
+   ----------------------------------------------------------------------
+   ABSICHTLICH SCHLECHT AUSBALANCIERT: Optionen haben unterschiedliche Größe
+   und Geschwindigkeit. Große, langsame Blasen liegen außerdem obenauf und
+   verdecken kleine. Läuft die Zeit ab, wird automatisch die Blase gewählt,
+   die dem Zeiger (bzw. der Mitte) am nächsten ist – das bevorzugt ebenfalls
+   große Blasen. Nochmal spielen kostet Punkte.
+   ====================================================================== */
+const GAME_TUNING = {           // size = Radius-Faktor, speed = Tempo-Faktor
+  clothes:     { size: 1.40, speed: 0.45, color: '#ee7fac' },   // sehr leicht
+  books:       { size: 1.20, speed: 0.70, color: '#00b894' },   // leicht
+  furniture:   { size: 1.00, speed: 1.00, color: '#257de0' },   // mittel
+  sports:      { size: 0.85, speed: 1.35, color: '#f47230' },   // schwer
+  electronics: { size: 0.68, speed: 1.90, color: '#8b5cf6' },   // sehr schwer
+  none:        { size: 0.62, speed: 2.20, color: '#6b7280' }    // sehr schwer
+};
+const GAME_SECONDS = 12;
+let game = null;
+
+function renderGame(q, host){
+  const st = qst(q.id);
+  const gs = S.game[q.id] || (S.game[q.id] = { plays: 0, misses: 0, result: null, auto: false });
+  host.innerHTML = `<p class="hint" style="margin-top:-8px">🎮 <b>Fang deine Antwort!</b> Tippe auf die Blase mit deiner Antwort, bevor die Zeit abläuft (${GAME_SECONDS} s).</p>
+    <div class="game" id="game" data-track="game_area"><div class="timer" id="gTimer" style="width:100%"></div><div class="hud" id="gHud"></div>
+      <div class="start" id="gStart"><button class="btn" type="button" id="gGo" data-track="game_start">${gs.plays ? 'Nochmal spielen' : 'Spiel starten'}</button></div></div>
+    <div id="gResult"></div>`;
+  const box = $('#game', host);
+  const showResult = () => {
+    const opt = q.options.find(o => o.v === st.answer);
+    $('#gResult', host).innerHTML = opt ? `<div class="game-result"><div class="grow">${gs.auto ? '⏱️ Zeit abgelaufen – automatisch gefangen:' : '🎯 Gefangen:'}<br><b style="font-size:19px">${esc(opt.l)}</b></div>
+      ${gs.plays < 3 ? `<button class="btn secondary" type="button" id="gReplay" data-track="game_replay">Nochmal (−20 Punkte)</button>` : ''}</div>` : '';
+    const rp = $('#gReplay', host);
+    if (rp) rp.onclick = () => { addPoints(-20, 'game_replay', rp); ev('game_replay', q.id, { plays: gs.plays, previous: st.answer }); startGame(q, box, gs, st, showResult); };
+    if (opt) $('#gStart', host).style.display = 'none';
+  };
+  $('#gGo', host).onclick = () => startGame(q, box, gs, st, showResult);
+  if (st.answer) showResult();
+}
+
+function startGame(q, box, gs, st, showResult){
+  stopGame();
+  gs.plays++; save();
+  $('#gStart').style.display = 'none';
+  $('#gResult').innerHTML = '';
+  box.querySelectorAll('.bub,.miss').forEach(n => n.remove());
+  const W = box.clientWidth, H = box.clientHeight;
+  const base = Math.max(30, Math.min(48, W / 10));
+  const bubs = q.options.map((o, i) => {
+    const t = GAME_TUNING[o.v] || { size: 1, speed: 1, color: '#257de0' };
+    const r = base * t.size;
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'bub'; el.dataset.track = 'game_bubble'; el.dataset.v = o.v;
+    el.style.width = el.style.height = (2 * r) + 'px';
+    el.style.background = `radial-gradient(circle at 35% 30%, ${t.color}cc, ${t.color})`;
+    el.style.fontSize = Math.max(9, Math.min(15, r / 3.2)) + 'px';
+    el.style.zIndex = Math.round(t.size * 10);          // große Blasen liegen oben
+    el.textContent = o.l;
+    box.appendChild(el);
+    const ang = Math.random() * Math.PI * 2, sp = 95 * t.speed;
+    return { o, r, el, x: r + Math.random() * (W - 2 * r), y: r + Math.random() * (H - 2 * r), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp };
+  });
+  let last = null, remaining = GAME_SECONDS * 1000, pointer = null;
+  ev('game_start', q.id, { play: gs.plays, w: Math.round(W), h: Math.round(H) });
+  const onDown = e => {
+    const rect = box.getBoundingClientRect();
+    pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const b = e.target.closest && e.target.closest('.bub');
+    if (b) { e.preventDefault(); finish(bubs.find(x => x.el === b), false, e.pointerType || 'mouse'); }
+    else {
+      gs.misses++; save();
+      ev('game_miss', q.id, { x: Math.round(pointer.x), y: Math.round(pointer.y), misses: gs.misses });
+      const m = document.createElement('div'); m.className = 'miss'; m.style.left = pointer.x + 'px'; m.style.top = pointer.y + 'px';
+      box.appendChild(m); setTimeout(() => m.remove(), 500);
+    }
+  };
+  const onMove = e => { const rect = box.getBoundingClientRect(); pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top }; };
+  const onKey = e => { const b = e.target.closest && e.target.closest('.bub'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); finish(bubs.find(x => x.el === b), false, 'keyboard'); } };
+  box.addEventListener('pointerdown', onDown);
+  box.addEventListener('pointermove', onMove);
+  box.addEventListener('keydown', onKey);
+  function step(ts){
+    if (last === null) last = ts;
+    const dt = Math.min(50, ts - last); last = ts;
+    if (document.visibilityState === 'visible') remaining -= dt;
+    for (const b of bubs) {
+      b.x += b.vx * dt / 1000; b.y += b.vy * dt / 1000;
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); } if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+      if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); } if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); }
+      b.el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`;
+    }
+    $('#gTimer').style.width = Math.max(0, remaining / (GAME_SECONDS * 10)) + '%';
+    $('#gHud').textContent = Math.ceil(Math.max(0, remaining) / 1000) + ' s';
+    if (remaining <= 0) {
+      const p = pointer || { x: W / 2, y: H / 2 };
+      const near = bubs.reduce((best, b) => { const d = Math.hypot(b.x - p.x, b.y - p.y) - b.r; return !best || d < best.d ? { b, d } : best; }, null);
+      finish(near.b, true, pointer ? 'pointer_nearest' : 'center_nearest');
+      return;
+    }
+    game.raf = requestAnimationFrame(step);
+  }
+  function finish(b, auto, input){
+    stopGame();
+    gs.auto = auto; gs.result = b.o.v; save();
+    const timeInGame = GAME_SECONDS * 1000 - Math.max(0, remaining);
+    ev(auto ? 'game_timeout' : 'game_catch', q.id, { value: b.o.v, auto, input, play: gs.plays, misses: gs.misses, ms: Math.round(timeInGame) });
+    setAnswer(q, b.o.v, { via: auto ? 'game_timeout' : 'game_catch' });
+    if (!auto) { addPoints(Math.max(5, Math.round(15 - timeInGame / 1000)), 'game_catch', b.el); earn('catcher'); }
+    if (!REDUCED && !auto) confetti(30);
+    showResult();
+  }
+  game = { raf: requestAnimationFrame(step), cleanup: () => { box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove); box.removeEventListener('keydown', onKey); } };
+}
+function stopGame(){ if (game) { cancelAnimationFrame(game.raf); game.cleanup(); game = null; } }
+
+/* ======================================================================
+   Darstellung
+   ====================================================================== */
+const card = $('#card');
+function privacyHTML(){
+  return `<div class="privacy" id="privacy">
+    <h3>Worum geht es?</h3>
+    <p>Dies ist ein <b>privates, nicht-kommerzielles Experiment</b> zu Online-Umfragen. Die Umfrage dauert etwa 5–7 Minuten. Die Gestaltung der Umfrage kann zwischen Teilnehmenden variieren; Details erfährst du am Ende.</p>
+    <h3>Was wird gespeichert?</h3>
+    <ul>
+      <li>Deine Antworten.</li>
+      <li>Anonyme Nutzungsdaten: Start- und Endzeit, Bearbeitungszeit pro Frage, Klicks, Antwortänderungen, übersprungene Fragen, Abbruchstelle, Interaktionen mit Spielelementen.</li>
+      <li>Grobe Geräteangaben: Gerätetyp (Smartphone/Tablet/Computer) und Bildschirmbreiten-Klasse.</li>
+    </ul>
+    <p style="margin-top:8px"><b>Nicht</b> gespeichert werden Name, E-Mail-Adresse oder IP-Adresse. Bitte gib auch in Freitextfeldern keine Daten an, die dich identifizieren. Die Daten werden schon während der Bearbeitung gespeichert – also auch, wenn du abbrichst.</p>
+    <h3>Genutzte Dienste</h3>
+    <ul>
+      <li><b>GitHub Pages</b> (GitHub Inc., USA) stellt diese Webseite bereit. GitHub verarbeitet dabei technisch bedingt deine IP-Adresse in Server-Logs.</li>
+      <li><b>Google Sheets / Google Apps Script</b> (Google) dient als Datenbank für die anonymen Antworten. Google verarbeitet beim Senden technisch bedingt deine IP-Adresse; Daten können auch auf Servern außerhalb der EU liegen.</li>
+      <li>Im Browser wird eine zufällige Kennung lokal gespeichert, damit du nach einem Neuladen an derselben Stelle weitermachen kannst. Es werden keine Cookies, Tracker oder Fremdschriften eingesetzt.</li>
+    </ul>
+    <h3>Freiwilligkeit</h3>
+    <p>Die Teilnahme ist freiwillig. Du kannst jede Frage überspringen und jederzeit abbrechen. Am Ende erhältst du einen Teilnahme-Code, mit dem du die Löschung deiner Daten verlangen kannst${CFG.contact ? ` (Kontakt: ${esc(CFG.contact)})` : ''}.</p>
+  </div>`;
+}
+
+function render(){
+  stopGame();
+  document.body.classList.toggle('in-survey', S.consented && S.screen !== 'consent');
+  renderScore(false);
+  if (S.screen === 'consent') return renderConsent();
+  if (S.screen === 'declined') return renderDeclined();
+  if (S.screen === 'transition') return renderTransition();
+  if (S.screen === 'end') return renderEnd();
+  renderQuestion();
+}
+
+function renderConsent(){
+  card.innerHTML = `${DB.enabled ? '' : '<div class="notice">⚠️ Testmodus: Es ist kein Speicher-Endpunkt eingetragen – Antworten werden nicht gespeichert.</div>'}
+    <p class="section-label">Willkommen</p>
+    <h1>Kurze Umfrage zu deinem Einkaufs- und Konsumverhalten</h1>
+    <p>Vielen Dank, dass du dir ein paar Minuten nimmst. Es gibt keine richtigen oder falschen Antworten.</p>
+    ${privacyHTML()}
+    <div class="consent-actions">
+      <button class="btn big" type="button" id="agree" data-track="consent_yes">Einverstanden – Umfrage starten</button>
+      <button class="btn ghost" type="button" id="decline" data-track="consent_no">Ich möchte nicht teilnehmen</button>
+    </div>`;
+  $('#agree').onclick = () => {
+    S.consented = true; S.startedAt = new Date().toISOString(); S.screen = 'q'; S.idx = 0; save();
+    DB.add('sessions', { id: S.sid, variant: S.variant, forced_variant: S.forced, started_at: S.startedAt,
+      device_type: device(), viewport: viewportClass(), touch: matchMedia('(pointer: coarse)').matches,
+      reduced_motion: REDUCED, app_version: CFG.appVersion || '' });
+    ev('consent', null, { variant: S.variant });
+    DB.flush();
+    render();
+  };
+  $('#decline').onclick = () => { S.screen = 'declined'; save(); render(); };
+}
+function renderDeclined(){
+  card.innerHTML = `<h1>Schade – trotzdem danke!</h1><p>Es wurden keine Daten gespeichert. Du kannst das Fenster jetzt schließen.</p>
+    <div class="nav" style="border:0"><button class="btn secondary" type="button" id="back">Doch teilnehmen</button></div>`;
+  $('#back').onclick = () => { S.screen = 'consent'; save(); render(); };
+}
+
+function renderQuestion(){
+  const q = QS[S.idx];
+  const st = qst(q.id);
+  st.visits++; save();
+  ev('question_view', q.id, { visit: st.visits, idx: S.idx });
+  renderProgress();
+  card.innerHTML = `<p class="section-label">${esc(DEF.sections[q.section] || '')}</p>
+    <h2 class="qtext" id="qtext">${esc(q.text)}</h2>
+    ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+    <div class="qbody" id="qbody"></div>
+    <div class="nav">
+      <button class="btn ghost" type="button" id="prev" data-track="nav_back" ${S.idx === 0 ? 'disabled' : ''}>← Zurück</button>
+      <span class="grow"></span>
+      <button class="btn ghost" type="button" id="skip" data-track="nav_skip">Überspringen</button>
+      <button class="btn" type="button" id="next" data-track="nav_next">${S.idx === QS.length - 1 ? 'Abschließen' : 'Weiter'}</button>
+    </div>`;
+  const body = $('#qbody');
+  if (B && q.bias) renderGame(q, body);
+  else if (q.type === 'single' || q.type === 'multi') renderChoice(q, body, st);
+  else if (q.type === 'scale') renderScale(q, body, st);
+  else if (q.type === 'slider') renderSlider(q, body, st);
+  else if (q.type === 'text') renderText(q, body, st);
+  $('#prev').onclick = () => go(-1);
+  $('#skip').onclick = () => go(0);
+  $('#next').onclick = () => go(1);
+  updateNav();
+  startClock();
+  const h = $('#qtext'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  if (innerWidth < 560) scrollTo({ top: 0 });
+}
+function updateNav(){
+  const n = $('#next'); if (!n || S.screen !== 'q') return;
+  const q = QS[S.idx];
+  n.disabled = !isAnswered(q, qst(q.id).answer);
+}
+
+function renderChoice(q, body, st){
+  const multi = q.type === 'multi';
+  body.innerHTML = `<div class="options" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="qtext">${q.options.map(o =>
+    `<button type="button" class="opt ${multi ? 'multi' : ''}" role="${multi ? 'checkbox' : 'radio'}" data-v="${esc(o.v)}" data-track="option" aria-checked="false"><span class="mark"></span><span>${esc(o.l)}</span></button>`).join('')}</div>`;
+  const sync = () => {
+    const a = st.answer;
+    body.querySelectorAll('.opt').forEach(b => {
+      const on = multi ? Array.isArray(a) && a.includes(b.dataset.v) : a === b.dataset.v;
+      b.setAttribute('aria-checked', on);
+      if (multi && q.max) b.disabled = !on && Array.isArray(a) && a.length >= q.max;
+    });
+  };
+  body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (multi) {
+      let a = Array.isArray(st.answer) ? [...st.answer] : [];
+      a = a.includes(v) ? a.filter(x => x !== v) : [...a, v];
+      // Reihenfolge der Optionen beibehalten
+      a = q.options.map(o => o.v).filter(x => a.includes(x));
+      setAnswer(q, a.length ? a : null);
+    } else setAnswer(q, v);
+    sync();
+  });
+  sync();
+}
+function renderScale(q, body, st){
+  body.innerHTML = `<div class="options scale" role="radiogroup" aria-labelledby="qtext">${DEF.scale5.map((l, i) =>
+    `<button type="button" class="opt" role="radio" data-v="${i + 1}" data-track="option" aria-checked="false"><span class="mark"></span><span>${esc(l)}</span></button>`).join('')}</div>`;
+  const sync = () => body.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-checked', st.answer === +b.dataset.v));
+  body.querySelectorAll('.opt').forEach(b => b.onclick = () => { setAnswer(q, +b.dataset.v); sync(); });
+  sync();
+}
+function renderSlider(q, body, st){
+  const has = st.answer !== null && st.answer !== undefined;
+  const mid = Math.round((q.min + q.max) / 2);
+  body.innerHTML = `<div class="slider-wrap">
+    <div class="slider-val ${has ? '' : 'untouched'}" id="sv">${has ? st.answer + ' ' + esc(q.unit || '') : 'Noch nichts gewählt'}</div>
+    <input type="range" id="sl" min="${q.min}" max="${q.max}" step="${q.step || 1}" value="${has ? st.answer : mid}" class="${has ? '' : 'untouched'}" data-track="slider" aria-labelledby="qtext">
+    <div class="slider-ends"><span>${q.min} ${esc(q.unit || '')}</span><span>${q.max} ${esc(q.unit || '')}</span></div></div>`;
+  const sl = $('#sl', body), sv = $('#sv', body);
+  let pending = null;
+  const commit = () => { if (pending !== null) { setAnswer(q, pending); pending = null; } };
+  sl.addEventListener('input', () => {
+    sl.classList.remove('untouched'); sv.classList.remove('untouched');
+    sv.textContent = sl.value + ' ' + (q.unit || '');
+    pending = +sl.value;
+    if (!st.selected) commit();            // erste Auswahl sofort übernehmen
+    updateNavFor(pending);
+  });
+  sl.addEventListener('change', commit);  // Änderung erst beim Loslassen zählen
+  sl.addEventListener('pointerup', commit);
+  function updateNavFor(){ $('#next').disabled = false; }
+  // Klick auf den unberührten Regler ohne Bewegung zählt ebenfalls als Auswahl
+  sl.addEventListener('click', () => { if (!st.selected) { pending = +sl.value; sl.dispatchEvent(new Event('input')); commit(); } });
+}
+function renderText(q, body, st){
+  body.innerHTML = `<textarea id="ta" maxlength="${q.maxLength || 1000}" data-track="textarea" aria-labelledby="qtext" placeholder="Deine Antwort …">${esc(st.answer || '')}</textarea>
+    <div class="counter"><span id="cnt">${(st.answer || '').length}</span> / ${q.maxLength || 1000}</div>`;
+  const ta = $('#ta', body);
+  let focusAt = null;
+  ta.addEventListener('focus', () => { focusAt = Date.now(); });
+  ta.addEventListener('input', () => { $('#cnt', body).textContent = ta.value.length; $('#next').disabled = !ta.value.trim(); });
+  const commit = () => {
+    const v = ta.value.trim() ? ta.value : null;
+    if (JSON.stringify(v) !== JSON.stringify(st.answer)) {
+      const meta = { length: (v || '').length, edit_ms: focusAt ? Date.now() - focusAt : null };
+      // Freitext-Inhalt nur in der Antwort, nicht in den Events
+      const before = st.answer; st.answer = v;
+      if (st.selected) { st.changes++; ev('answer_change', q.id, { ...meta, from_length: (before || '').length }); }
+      else ev('answer_select', q.id, meta);
+      st.selected = st.selected || !!v; save();
+    }
+  };
+  ta.addEventListener('change', commit);
+  ta.addEventListener('blur', commit);
+  body._commit = commit;
+}
+
+function go(dir){
+  const q = QS[S.idx];
+  const body = $('#qbody'); if (body && body._commit) body._commit();
+  const sl = $('#sl'); if (sl && !sl.classList.contains('untouched') && +sl.value !== qst(q.id).answer) setAnswer(q, +sl.value);
+  stopClock();
+  const st = qst(q.id);
+  if (dir === 0) {
+    st.answer = null; st.skipped = true;
+    ev('skip', q.id, {});
+    if (B) S.streak = 0;
+    writeResponse(q, true);
+  } else if (dir === 1) {
+    st.skipped = false;
+    ev('next', q.id, {});
+    writeResponse(q, false);
+    rewardAnswer(q, $('#next'));
+  } else {
+    ev('back', q.id, { answered: isAnswered(q, st.answer) });
+    writeResponse(q, false);
+  }
+  if (dir === -1) { S.idx = Math.max(0, S.idx - 1); S.screen = 'q'; }
+  else if (S.idx === QS.length - 1) { return complete(); }
+  else {
+    S.idx++;
+    if (S.idx === FIRST_FEEDBACK && !S.transitionShown) { S.transitionShown = true; S.screen = 'transition'; }
+  }
+  save(); DB.flush(); render();
+}
+
+function renderTransition(){
+  ev('section_transition', null, { to: 'feedback' });
+  if (B) earn('feedback');
+  renderProgress();
+  card.innerHTML = `<p class="section-label">${esc(DEF.sections.feedback)}</p>
+    <h1>${B ? '🎉 Stark – Teil 1 geschafft!' : 'Teil 1 ist abgeschlossen.'}</h1>
+    <p>Zum Schluss folgen noch ${QS.length - FIRST_FEEDBACK} kurze Fragen dazu, wie du diese Umfrage erlebt hast.</p>
+    <div class="nav"><span class="grow"></span><button class="btn" type="button" id="cont" data-track="nav_next">Weiter</button></div>`;
+  $('#cont').onclick = () => { S.screen = 'q'; save(); render(); };
+  if (B) confetti(50);
+}
+
+function complete(){
+  S.screen = 'end'; S.completed = true;
+  if (B) { earn('finish'); }
+  const active = Object.values(S.q).reduce((s, x) => s + (x.timeMs || 0), 0);
+  ev('complete', null, { duration_ms: tms(), active_ms: Math.round(active), points: B ? S.points : null, badges: B ? S.badges : null });
+  save(); DB.flush(); render();
+}
+function renderEnd(){
+  renderProgress();
+  const code = S.sid.slice(0, 8).toUpperCase();
+  card.innerHTML = `<p class="section-label">Abschluss</p>
+    <h1>${B ? '🏆 Geschafft – vielen Dank!' : 'Vielen Dank für deine Teilnahme!'}</h1>
+    ${B ? `<div class="end-stats"><div><b>${S.points}</b>Punkte</div><div><b>${S.badges.length}/${Object.keys(BADGES).length}</b>Abzeichen</div><div><b>${esc(level(S.points))}</b>Level</div></div>` : ''}
+    <p>Deine Antworten wurden gespeichert.</p>
+    <div class="debrief"><b>Hinweis zum Experiment:</b> Von dieser Umfrage gibt es zwei Versionen mit exakt denselben Fragen – eine klassische und eine spielerische mit Punkten, Fortschrittsanzeige und Abzeichen. Alle Teilnehmenden werden zufällig einer Version zugeteilt; du hast <b>Version ${S.variant} (${B ? 'spielerisch' : 'klassisch'})</b> gesehen. Verglichen wird, wie sich spielerische Elemente auf Motivation und Antwortqualität auswirken. In der spielerischen Version wurde eine Frage bewusst als Minispiel umgesetzt, bei dem manche Antworten leichter „zu fangen“ waren – so lässt sich messen, wie stark schlecht umgesetzte Spielelemente Ergebnisse verzerren.</div>
+    <p class="small">Dein Teilnahme-Code: <span class="code">${code}</span> – falls du später die Löschung deiner Antworten wünschst.</p>
+    <p class="small" id="syncState"></p>`;
+  if (B && !S.milestones.includes('end_conf')) { S.milestones.push('end_conf'); save(); confetti(140); }
+  const upd = () => { const el = $('#syncState'); if (!el) return; const n = DB.pending(); el.textContent = DB.enabled ? (n ? `Daten werden noch übertragen (${n}) …` : '✓ Alle Daten sind übertragen.') : ''; if (n) setTimeout(upd, 1500); };
+  upd();
+}
+
+/* ======================================================================
+   Globale Paradata: Klicks, Sichtbarkeit, Verlassen
+   ====================================================================== */
+document.addEventListener('click', e => {
+  if (!S.consented) return;
+  const t = e.target.closest('[data-track]');
+  const target = t ? t.dataset.track : 'other';
+  const qid = S.screen === 'q' ? QS[S.idx].id : null;
+  if (qid) { qst(qid).clicks++; save(); }
+  ev('click', qid, { target, screen: S.screen, ...(t && t.dataset.v ? { v: t.dataset.v } : {}) });
+}, true);
+$('#privacyLink').addEventListener('click', e => {
+  e.preventDefault();
+  $('#panel').innerHTML = `<h2 id="panelTitle" style="margin:0 0 12px">Datenschutzhinweis</h2>${privacyHTML()}<button class="btn big" style="margin-top:14px" type="button" id="pc">Schließen</button>`;
+  $('#panelBg').classList.add('open'); $('#pc').onclick = () => $('#panelBg').classList.remove('open');
+});
+document.addEventListener('visibilitychange', () => {
+  if (!S.consented || S.completed) return;
+  const qid = S.screen === 'q' ? QS[S.idx].id : null;
+  if (document.visibilityState === 'hidden') {
+    stopClock(); save();
+    ev('page_hidden', qid, { screen: S.screen });
+    DB.beacon();
+  } else {
+    ev('page_visible', qid, { screen: S.screen });
+    startClock();
+  }
+});
+addEventListener('pagehide', () => {
+  if (!S.consented) return;
+  if (!S.completed) { stopClock(); ev('page_leave', S.screen === 'q' ? QS[S.idx].id : null, { screen: S.screen }); save(); }
+  DB.beacon();
+});
+
+/* ======================================================================
+   Start
+   ====================================================================== */
+if (S.consented && !S.completed) ev('resume', S.screen === 'q' ? QS[S.idx].id : null, { screen: S.screen });
+render();
+window.__survey = { state: () => S, pending: () => DB.pending(), flush: () => DB.flush() };   // für Tests
+})();
+</script>
+</body>
+</html>
