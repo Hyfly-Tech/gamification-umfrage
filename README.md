@@ -56,11 +56,13 @@ Markierung im Datensatz: `responses.is_bias_question = TRUE` (in beiden Versione
 
 ## Faire Minispiele in Version B
 
-Neben der Bias-Frage gibt es in B sieben weitere Fragen als Minispiele. Welche das sind, steht im Fragebogen unter `"game"`:
+Neben der Bias-Frage gibt es in B neun weitere Fragen als Minispiele. Welche das sind, steht im Fragebogen unter `"game"`:
 
 | Frage | Spiel | Bedienung |
 |---|---|---|
 | Q01 | `claw` Greifautomat | Greifer mit ◀ ▶ oder per Antippen über die Kapsel fahren, dann „Greifen!“ |
+| Q02 | `map` Einkaufstour | Laden auf dem Stadtplan antippen, der Wagen fährt hin. Alle Läden liegen gleich weit vom Start entfernt |
+| Q05 | `pay` Kasse | Zahlungsmittel antippen, es wird aufs Terminal gelegt |
 | Q04, Q13 | `shelf` Regal-Wurf | Einkaufstüte ins passende Regal ziehen oder ein Regal antippen |
 | Q06 | `jar` Korb füllen | Im Korb auf die Höhe tippen, alternativ gedrückt halten, mit −/+ feinjustieren |
 | Q07 | `cards` Karten ausspielen | Karte antippen |
@@ -75,7 +77,7 @@ Diese Spiele sind **bewusst fair** gebaut:
 Unterschiede zwischen A und B bei diesen Fragen zeigen damit den Effekt der spielerischen Eingabe selbst, nicht den einer manipulierten Mechanik. Die Antworten werden ganz normal in `responses` gespeichert. Die Interaktionen landen als `minigame_start`, `minigame_action` und `minigame_done` in `events`.
 
 Ein Spiel entfernen: Den Eintrag `"game": "…"` bei der Frage löschen.
-Ein Spiel hinzufügen: Bei einer passenden Frage `"game": "claw"` usw. eintragen. `claw`, `cards` und `arcade` funktionieren für Einfachauswahl, `shelf` für 5er-Skalen, `jar` für Schieberegler, `cart` für Mehrfachauswahl.
+Ein Spiel hinzufügen: Bei einer passenden Frage `"game": "claw"` usw. eintragen. `claw`, `map`, `pay`, `cards` und `arcade` funktionieren für Einfachauswahl, `shelf` für 5er-Skalen, `jar` für Schieberegler, `cart` für Mehrfachauswahl.
 
 ## Datenstruktur
 

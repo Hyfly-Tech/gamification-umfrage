@@ -15,7 +15,7 @@
 <script type="application/json" id="survey-config">
 {
   "endpoint": "https://script.google.com/macros/s/AKfycbyb8nVBXV5zT4pkJyCZ3zbBBLwJOnCZe_Mg6WmwO4CAGDquInE1w1DS1oD8P8K1kfU4oA/exec",
-  "appVersion": "2.1.0",
+  "appVersion": "2.2.0",
   "contact": ""
 }
 </script>
@@ -25,7 +25,7 @@
      Typen: single | multi | scale | slider | text
      Option-Werte ("v") nicht nachträglich ändern, sonst passen alte Daten nicht mehr.
      "bias": true markiert die absichtlich unfaire Minispiel-Frage (Version B).
-     "game": "claw|shelf|jar|cards|cart|arcade" macht die Frage in Version B zu einem fairen Minispiel.
+     "game": "claw|map|pay|shelf|jar|cards|cart|arcade" macht die Frage in Version B zu einem fairen Minispiel.
      ===================================================================== -->
 <script type="application/json" id="survey-definition">
 {
@@ -43,7 +43,7 @@
         {"v": "once_week", "l": "Etwa einmal pro Woche"},
         {"v": "less", "l": "Seltener"}
       ]},
-    { "id": "Q02", "section": "konsum", "type": "single",
+    { "id": "Q02", "section": "konsum", "game": "map", "type": "single",
       "text": "Wo kaufst du überwiegend Lebensmittel ein?",
       "options": [
         {"v": "discounter", "l": "Discounter (z. B. Aldi, Lidl)"},
@@ -65,7 +65,7 @@
       ]},
     { "id": "Q04", "section": "konsum", "game": "shelf", "type": "scale",
       "text": "„Ich plane meine Einkäufe im Voraus, z. B. mit einer Einkaufsliste.“" },
-    { "id": "Q05", "section": "konsum", "type": "single",
+    { "id": "Q05", "section": "konsum", "game": "pay", "type": "single",
       "text": "Wie bezahlst du im Geschäft meistens?",
       "options": [
         {"v": "cash", "l": "Bargeld"},
@@ -371,15 +371,42 @@ body.v-B{--accent:#6a4ce2;--accent-soft:#f0ecff;background:linear-gradient(120de
 .mg-ctrl .btn{min-width:64px}
 @media (max-width:560px){.mg-ctrl{flex-wrap:nowrap;gap:6px}.mg-ctrl .btn{min-width:0;padding:12px 14px}}
 .mg-result{margin-top:14px;padding:12px 14px;background:#f6f3ff;border-radius:12px;font-size:15px;text-align:center}
+/* Einkaufstour */
+.city{position:relative;width:100%;max-width:400px;aspect-ratio:1;margin:0 auto;border-radius:20px;background:radial-gradient(circle,#e9f7ef,#d4efe0);overflow:hidden;border:3px solid #b9e8cf}
+.city .ring{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:50%;border:10px dashed #fff;opacity:.9}
+.city .home{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px}
+.store{position:absolute;transform:translate(-50%,-50%);width:112px;border:2px solid #fff;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;line-height:1.15;text-align:center;z-index:2}
+.store .si{font-size:24px}
+.store.on{border-color:var(--c);box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(0,0,0,.18)}
+.car{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:30px;z-index:3;pointer-events:none}
+.car.arrived{transform:translate(-50%,-110%) scaleX(-1)}
+@media (max-width:560px){.store{width:92px;font-size:11px;padding:5px 3px}.store .si{font-size:20px}}
+/* Kasse */
+.checkout{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start}
+.terminal{background:#2d2d38;border-radius:18px;padding:12px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.scr{background:#c8d6c0;color:#1f2b1a;font-family:ui-monospace,Menlo,monospace;border-radius:8px;min-height:74px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:18px;line-height:1.2;padding:6px}
+.scr small{font-size:11px;font-weight:600}
+.scr.ok{background:#9be7b4}
+.scr.busy{animation:blink .35s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.tkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tkeys i{height:16px;border-radius:4px;background:#4b4b5a}
+.wallet{display:grid;gap:8px}
+.payopt{display:flex;align-items:center;gap:10px;border:2px solid #ece7ff;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;font-size:15px;text-align:left;min-height:52px}
+.payopt .pi{font-size:24px}
+.payopt.on{border-color:var(--c);background:#faf8ff}
+@media (max-width:560px){.checkout{grid-template-columns:1fr}.terminal{display:flex;gap:10px;align-items:center}.terminal .scr{flex:1;min-height:56px;font-size:16px}.tkeys{width:70px;margin:0}.tkeys i{height:12px}}
 /* Greifautomat */
 .claw-box{position:relative;height:250px;border-radius:16px;background:linear-gradient(#2b1f63,#1b1440);overflow:hidden;border:4px solid #f2a600;box-shadow:inset 0 0 0 3px #1b1440}
-.claw{position:absolute;top:0;width:56px;height:60px;transition:left .3s cubic-bezier(.3,.9,.3,1);z-index:3;display:flex;flex-direction:column;align-items:center}
-.claw .rope{width:3px;height:20px;background:#d9d1f7;transition:height .3s ease}
+.claw{position:absolute;top:0;width:56px;transition:left .3s cubic-bezier(.3,.9,.3,1);z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.claw .rope,.claw .hook{flex:none}
+.claw .rope{width:3px;height:20px;background:#d9d1f7;transition:height .6s cubic-bezier(.45,.05,.4,1)}
+.claw .hook{transition:transform .15s}
+.claw.closed .hook{transform:scaleX(.75) rotate(8deg)}
 .claw .hook{font-size:30px;line-height:1}
-.claw.drop .rope{height:120px}
 .caps{position:absolute;left:8px;right:8px;bottom:10px;display:grid;gap:8px}
 .cap{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 2px;border-radius:12px;font-weight:700;font-size:13px;line-height:1.2}
-.cap .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .3s}
+.cap .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .6s cubic-bezier(.45,.05,.4,1);position:relative;z-index:2}
 .cap.aim{background:rgba(255,255,255,.1)}
 .cap.got .ball{transform:translateY(-14px) scale(1.1);box-shadow:0 0 0 4px #f2a600,0 4px 18px rgba(242,166,0,.7)}
 @media (max-width:560px){.cap .ball{width:42px;height:42px}.cap{font-size:12px}}
@@ -1187,6 +1214,60 @@ function mgDone(q, value, el, host){
 const mgIntro = (title, how) => `<p class="hint mg-how">🎮 <b>${title}</b> ${how}</p>`;
 
 const MINI = {
+  /* Einkaufstour – Einfachauswahl. Läden im Kreis um den Start: alle gleich weit entfernt */
+  map(q, body, st){
+    const opts = q.options, n = opts.length, icons = ['🏷️','🛒','🌿','🧺','📦','🏬','🏪'];
+    body.innerHTML = mgIntro('Einkaufstour!', 'Tippe auf den Laden, der am besten passt – dein Einkaufswagen fährt hin.') +
+      `<div class="city" id="city"><div class="ring"></div><div class="home">🏠</div>
+        ${opts.map((o, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180;
+          return `<button type="button" class="store" data-v="${esc(o.v)}" data-track="mg_map_store" style="left:${(50 + 36 * Math.cos(a)).toFixed(2)}%;top:${(50 + 36 * Math.sin(a)).toFixed(2)}%;--c:${MG_COLORS[i]}"><span class="si">${icons[i]}</span><span class="sl">${esc(o.l)}</span></button>`; }).join('')}
+        <div class="car" id="car">🛒</div></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const car = $('#car', body), stores = [...body.querySelectorAll('.store')];
+    const go = (b, animate) => {
+      stores.forEach(x => x.classList.toggle('on', x === b));
+      car.style.transition = animate && !REDUCED ? 'left .7s cubic-bezier(.4,0,.2,1), top .7s cubic-bezier(.4,0,.2,1)' : 'none';
+      car.style.left = b ? b.style.left : '50%'; car.style.top = b ? b.style.top : '50%';
+      car.classList.toggle('arrived', !!b);
+    };
+    stores.forEach(b => b.onclick = () => {
+      go(b, true); SFX.tick(); mgEv(q, 'action', { drive: b.dataset.v });
+      setTimeout(() => mgDone(q, b.dataset.v, b, body), REDUCED ? 0 : 650);
+    });
+    go(stores.find(b => b.dataset.v === st.answer) || null, false);
+    mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Kasse – Einfachauswahl. Zahlungsmittel aufs Terminal legen */
+  pay(q, body, st){
+    const icons = ['💶','🏦','💳','📱','🔀','👛'];
+    body.innerHTML = mgIntro('Ab zur Kasse!', 'Dein Einkauf kostet 23,45 €. Tippe auf das, womit du meistens bezahlst.') +
+      `<div class="checkout"><div class="terminal" id="term"><div class="scr" id="scr"></div><div class="tkeys">${'<i></i>'.repeat(9)}</div></div>
+        <div class="wallet">${q.options.map((o, i) =>
+          `<button type="button" class="payopt" data-v="${esc(o.v)}" data-track="mg_pay_option" style="--c:${MG_COLORS[i]}"><span class="pi">${icons[i % icons.length]}</span><span>${esc(o.l)}</span></button>`).join('')}</div></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const scr = $('#scr', body), term = $('#term', body), opts = [...body.querySelectorAll('.payopt')];
+    const screen = v => {
+      const o = q.options.find(x => x.v === v);
+      scr.className = 'scr' + (o ? ' ok' : '');
+      scr.innerHTML = o ? `✔ BEZAHLT<br><small>${esc(o.l)}</small>` : '23,45 €<br><small>Zahlungsart wählen …</small>';
+      opts.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    };
+    opts.forEach((b, i) => b.onclick = () => {
+      mgEv(q, 'action', { pay: b.dataset.v });
+      if (!REDUCED) {
+        const a = b.getBoundingClientRect(), t = term.getBoundingClientRect();
+        const f = document.createElement('div'); f.className = 'fly-stk'; f.textContent = icons[i % icons.length];
+        f.style.left = a.left + a.width / 2 + 'px'; f.style.top = a.top + 'px';
+        f.style.setProperty('--tx', (t.left + t.width / 2 - a.left - a.width / 2) + 'px'); f.style.setProperty('--ty', (t.top + 20 - a.top) + 'px');
+        document.body.appendChild(f); setTimeout(() => f.remove(), 900);
+      }
+      scr.className = 'scr busy'; scr.innerHTML = 'Verbinde …';
+      setTimeout(() => { screen(b.dataset.v); tone(1760, .12, 'square', .04); tone(1760, .12, 'square', .04, .16); mgDone(q, b.dataset.v, term, body); }, REDUCED ? 0 : 700);
+    });
+    screen(st.answer); mgShow(q, body); mgEv(q, 'start');
+  },
+
   /* Greifautomat – Einfachauswahl */
   claw(q, body, st){
     const opts = q.options, n = opts.length;
@@ -1217,12 +1298,29 @@ const MINI = {
     grab.onclick = () => {
       if (busy || pos === null) return; busy = true;
       mgEv(q, 'action', { grab: pos });
-      claw.classList.add('drop');
-      setTimeout(() => {
-        caps.forEach(c => c.classList.remove('got')); caps[pos].classList.add('got');
-        claw.classList.remove('drop');
+      const finish = () => {
+        caps.forEach(c => { c.classList.remove('got'); c.querySelector('.ball').style.transform = ''; });
+        caps[pos].classList.add('got'); claw.classList.remove('closed');
         mgDone(q, opts[pos].v, caps[pos], body); busy = false;
-      }, REDUCED ? 50 : 650);
+      };
+      if (REDUCED) { finish(); return; }
+      // 1) Greifer senkt sich bis genau auf die Kapsel, 2) packt zu, 3) zieht sie hoch, 4) setzt sie im Gewinnfach ab
+      const rope = claw.querySelector('.rope'), hook = claw.querySelector('.hook'), ball = caps[pos].querySelector('.ball');
+      const box = claw.parentElement.getBoundingClientRect();
+      setTimeout(() => {
+        caps.forEach(c => { c.classList.remove('got'); c.querySelector('.ball').style.transform = ''; });
+        const ballTop = ball.getBoundingClientRect().top - box.top;
+        const drop = Math.max(24, ballTop - hook.offsetHeight + 8);
+        rope.style.height = drop + 'px'; SFX.tick();
+        setTimeout(() => {
+          claw.classList.add('closed'); SFX.select();
+          setTimeout(() => {
+            ball.style.transform = `translateY(${-(drop - 20)}px) scale(1.05)`;
+            rope.style.height = '20px';
+            setTimeout(() => { SFX.coin(); finish(); }, 620);
+          }, 180);
+        }, 620);
+      }, 320);
     };
     caps.forEach((c, i) => c.classList.toggle('got', opts[i].v === st.answer));
     place(); mgShow(q, body); mgEv(q, 'start');
