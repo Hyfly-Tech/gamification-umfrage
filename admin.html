@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Auswertung · Gamification-Experiment</title>
+<style>
+:root{
+  color-scheme:light;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --surface-0:#f4f5f7; --surface-1:#ffffff; --line:#e3e6ec; --grid:#eceef2;
+  --text-primary:#191919; --text-secondary:#666666;
+  --series-1:#257de0; /* A */ --series-2:#f47230; /* B */
+  --accent:#2f5bd3; --warn-bg:#fff7e6; --warn-line:#f3d08a; --warn-ink:#6b4a00;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme:dark; --surface-0:#111214; --surface-1:#191919; --line:#2c2e33; --grid:#26282c;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --series-1:#338ced; --series-2:#e76624; --accent:#6d8ff0;
+    --warn-bg:#2b2410; --warn-line:#5c4a1a; --warn-ink:#f1d48a; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--surface-0);color:var(--text-primary);font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+h1{font-size:22px;margin:0}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:15px;margin:18px 0 6px}
+.muted{color:var(--text-secondary)}
+.small{font-size:13px}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--surface-1);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header .grow{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.btn{border:1px solid var(--line);background:var(--surface-1);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+input[type=password],input[type=text]{border:1px solid var(--line);background:var(--surface-1);border-radius:8px;padding:10px 12px;width:100%}
+.login{max-width:420px;margin:12vh auto}
+.login label{display:block;font-weight:600;margin:14px 0 6px}
+.err{color:#d0453a;margin-top:10px;min-height:20px}
+.filters{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.filters label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);font-weight:600}
+td.n,th.n{text-align:right}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-secondary);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw-a{background:var(--series-1)} .sw-b{background:var(--series-2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .lab{font-size:12.5px;color:var(--text-secondary)}
+.kpi .val{font-size:20px;font-weight:700;margin-top:2px}
+.kpi .val span{font-size:13px;font-weight:600;color:var(--text-secondary);margin-left:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+.tag.bias{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);padding:10px 14px;border-radius:10px;font-size:14px}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q:first-of-type{border-top:0}
+.qhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.qhead b{font-size:15px}
+.bars{display:grid;grid-template-columns:minmax(120px,240px) 1fr;gap:4px 12px;align-items:center;margin-top:8px}
+.bars .lab{font-size:13.5px}
+.bars .pair{display:grid;gap:2px}
+.bar{height:12px;border-radius:0 4px 4px 0;min-width:1px}
+.barrow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.barrow .track{flex:1;max-width:520px}
+svg text{fill:var(--text-secondary);font-size:11.5px;font-family:var(--font)}
+svg .gridline{stroke:var(--grid)}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:100;display:none;max-width:280px}
+.hidden{display:none!important}
+.pill{display:inline-flex;gap:6px;align-items:center}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <div class="card">
+    <h1>Auswertung</h1>
+    <p class="muted">Gamification-Experiment · nur für die Projektleitung</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="pw">Admin-Passwort</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <div style="margin-top:14px"><button class="btn primary" id="loginBtn" type="submit">Anmelden &amp; Daten laden</button></div>
+      <div class="err" id="loginErr" role="alert"></div>
+    </form>
+    <p class="small muted">Das Passwort wird im Google Sheet über <i>Umfrage → Admin-Passwort setzen</i> festgelegt und nur im Arbeitsspeicher dieses Tabs gehalten.</p>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <h1>Auswertung</h1>
+    <span class="muted small" id="loadedAt"></span>
+    <span class="grow"></span>
+    <button class="btn" id="reloadBtn" type="button">↻ Neu laden</button>
+    <button class="btn" id="logoutBtn" type="button">Abmelden</button>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <div class="filters">
+        <label><input type="checkbox" id="fTest" checked> Testteilnahmen (?v=A / ?v=B) ausschließen</label>
+        <label><input type="checkbox" id="fComplete"> Nur vollständige Teilnahmen in Antwort- &amp; Qualitätsanalysen</label>
+        <label><input type="checkbox" id="fBias"> Bias-Frage <span class="tag bias" id="biasTag">Q11</span> aus Auswertung &amp; Export ausschließen</label>
+      </div>
+    </div>
+
+    <div class="card" id="secOverview"></div>
+    <div class="card" id="secBias"></div>
+    <div class="grid2">
+      <div class="card" id="secFunnel"></div>
+      <div class="card" id="secTime"></div>
+    </div>
+    <div class="card" id="secFeedback"></div>
+    <div class="card" id="secGami"></div>
+    <div class="card" id="secAnswers"></div>
+    <div class="card" id="secExport"></div>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DEF = null, CFG = null, QS = [], RAW = null, PW = null, DATA = null;
+
+/* ---------------- Definition & Konfiguration aus index.html lesen (eine Quelle) */
+async function loadDefinition(){
+  const r = await fetch('index.html', { cache: 'no-store' });
+  const html = await r.text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  CFG = JSON.parse(doc.getElementById('survey-config').textContent);
+  DEF = JSON.parse(doc.getElementById('survey-definition').textContent);
+  QS = DEF.questions;
+}
+
+/* ---------------- Login */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#loginBtn'); btn.disabled = true; $('#loginErr').textContent = '';
+  try {
+    if (!DEF) await loadDefinition();
+    PW = $('#pw').value;
+    await fetchData();
+    $('#pw').value = '';
+    $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden');
+    renderAll();
+  } catch (err) {
+    PW = null;
+    $('#loginErr').textContent = err.message || String(err);
+  } finally { btn.disabled = false; }
+});
+$('#logoutBtn').onclick = () => { PW = null; RAW = null; DATA = null; location.reload(); };
+$('#reloadBtn').onclick = async () => { const b = $('#reloadBtn'); b.disabled = true; try { await fetchData(); renderAll(); } catch (e) { alert(e.message); } b.disabled = false; };
+['fTest', 'fComplete', 'fBias'].forEach(id => $('#' + id).addEventListener('change', renderAll));
+
+async function fetchData(){
+  if (!CFG.endpoint || /DEINE_SCRIPT_ID/.test(CFG.endpoint)) throw new Error('In index.html ist noch kein Endpunkt (Apps-Script-URL) eingetragen.');
+  let r;
+  try {
+    r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'read', password: PW }) });
+  } catch (e) { throw new Error('Endpunkt nicht erreichbar. Ist die Apps-Script-Web-App bereitgestellt (Zugriff: „Jeder“)?'); }
+  let j; try { j = await r.json(); } catch { throw new Error('Unerwartete Antwort vom Endpunkt (HTTP ' + r.status + ').'); }
+  if (!j.ok) {
+    const msg = { wrong_password: 'Falsches Passwort.', locked: 'Zu viele Fehlversuche – bitte 15 Minuten warten.',
+      no_password_set: 'Im Google Sheet ist noch kein Admin-Passwort gesetzt (Menü „Umfrage → Admin-Passwort setzen“).' }[j.error];
+    throw new Error(msg || ('Fehler: ' + (j.message || j.error)));
+  }
+  RAW = j.tables;
+  $('#loadedAt').textContent = 'Stand: ' + new Date().toLocaleString('de-DE');
+}
+
+/* ---------------- Rohdaten aufbereiten */
+const unq = v => { if (v === '' || v === null || v === undefined) return null; let s = String(v); if (/^'[=+\-@\t\r]/.test(s)) s = s.slice(1); return s; };
+const pj = v => { const s = unq(v); if (s === null) return null; try { return JSON.parse(s); } catch { return s; } };
+const pb = v => v === true || /^true$/i.test(String(v));
+const pn = v => { const s = unq(v); if (s === null) return null; const n = Number(s); return Number.isFinite(n) ? n : null; };
+const dedupe = rows => { const m = new Map(); (rows || []).forEach(r => { if (r.id && !m.has(String(r.id))) m.set(String(r.id), r); }); return [...m.values()]; };
+
+function build(){
+  const qIdx = Object.fromEntries(QS.map((q, i) => [q.id, i]));
+  const sessions = new Map();
+  dedupe(RAW.sessions).forEach(r => sessions.set(String(r.id), {
+    id: String(r.id), code: String(r.id).slice(0, 8).toUpperCase(), variant: unq(r.variant), forced: pb(r.forced_variant),
+    started_at: unq(r.started_at), device_type: unq(r.device_type), viewport: unq(r.viewport), touch: pb(r.touch),
+    reduced_motion: pb(r.reduced_motion), app_version: unq(r.app_version), events: [], respAll: [], latest: {}
+  }));
+  let orphans = 0;
+  dedupe(RAW.responses).forEach(r => {
+    const s = sessions.get(String(r.session_id)); if (!s) { orphans++; return; }
+    s.respAll.push({ id: String(r.id), session_id: s.id, question_id: unq(r.question_id), answer: pj(r.answer), skipped: pb(r.skipped),
+      is_bias_question: pb(r.is_bias_question), time_ms: pn(r.time_ms), visits: pn(r.visits), changes: pn(r.changes), clicks: pn(r.clicks),
+      client_ts: unq(r.client_ts), received_at: unq(r.received_at) });
+  });
+  dedupe(RAW.events).forEach(r => {
+    const s = sessions.get(String(r.session_id)); if (!s) { orphans++; return; }
+    s.events.push({ id: String(r.id), session_id: s.id, event_type: unq(r.event_type), question_id: unq(r.question_id), t_ms: pn(r.t_ms),
+      detail: pj(r.detail), client_ts: unq(r.client_ts), received_at: unq(r.received_at) });
+  });
+  const allCompletedDur = [];
+  for (const s of sessions.values()) {
+    s.events.sort((a, b) => (a.t_ms ?? 0) - (b.t_ms ?? 0));
+    s.respAll.sort((a, b) => String(a.client_ts).localeCompare(String(b.client_ts)));
+    s.respAll.forEach(r => { s.latest[r.question_id] = r; });
+    const ev = t => s.events.filter(e => e.event_type === t);
+    const comp = ev('complete')[0];
+    s.completed = !!comp;
+    s.ended_at = comp ? comp.client_ts : null;
+    const lastT = s.events.length ? s.events[s.events.length - 1].t_ms : 0;
+    s.duration_ms = comp ? (comp.detail?.duration_ms ?? comp.t_ms) : lastT;
+    s.active_ms = comp ? comp.detail?.active_ms ?? null : null;
+    const views = ev('question_view');
+    s.maxIdx = Math.max(-1, ...views.map(v => (v.detail && v.detail.idx != null) ? v.detail.idx : (qIdx[v.question_id] ?? -1)));
+    if (s.completed) s.maxIdx = QS.length - 1;
+    s.abandon_q = s.completed ? null : (s.maxIdx >= 0 ? QS[s.maxIdx].id : '(vor Frage 1)');
+    s.clicks = ev('click').length;
+    s.hidden_count = ev('page_hidden').length;
+    s.resumes = ev('resume').length;
+    // Gamification
+    const pa = ev('points_awarded');
+    s.points = comp?.detail?.points ?? (pa.length ? pa[pa.length - 1].detail?.total : null);
+    s.badges = ev('badge_earned').length;
+    s.badge_panel_opens = ev('badge_panel_open').length;
+    s.toast_clicks = ev('badge_toast_click').length;
+    s.milestones = ev('milestone').length;
+    // Minispiel
+    s.game_plays = ev('game_start').length;
+    s.game_misses = ev('game_miss').length;
+    s.game_replays = ev('game_replay').length;
+    const gEnd = s.events.filter(e => e.event_type === 'game_catch' || e.event_type === 'game_timeout');
+    const gl = gEnd[gEnd.length - 1];
+    s.game_auto = gl ? !!gl.detail?.auto : null;
+    s.game_value = gl ? gl.detail?.value : null;
+    s.game_input = gl ? gl.detail?.input : null;
+    s.game_ms = gl ? gl.detail?.ms : null;
+    if (s.completed && s.duration_ms) allCompletedDur.push(s.duration_ms);
+  }
+  const medAll = median(allCompletedDur);
+  for (const s of sessions.values()) s.speeder = s.completed && medAll ? s.duration_ms < 0.5 * medAll : false;
+  return { sessions: [...sessions.values()].filter(s => s.variant === 'A' || s.variant === 'B'), orphans, medAll };
+}
+
+/* ---------------- Statistik */
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : null;
+function median(a){ if (!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+const variance = a => { if (a.length < 2) return null; const m = mean(a); return sum(a.map(x => (x - m) ** 2)) / (a.length - 1); };
+function lgamma(x){ const c = [76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(a, b, x){ let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; }
+function ibeta(x, a, b){ if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function gammaP(a, x){ if (x <= 0) return 0; if (x < a + 1) { let ap = a, s = 1 / a, d = s; for (let n = 0; n < 500; n++) { ap++; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-12) break; } return s * Math.exp(-x + a * Math.log(x) - lgamma(a)); }
+  let b = x + 1 - a, c = 1e30, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30; c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-12) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - lgamma(a)) * h; }
+function welch(a, b){ if (a.length < 2 || b.length < 2) return null; const va = variance(a), vb = variance(b); const se = Math.sqrt(va / a.length + vb / b.length);
+  if (!se) return null; const t = (mean(a) - mean(b)) / se; const df = (va / a.length + vb / b.length) ** 2 / ((va / a.length) ** 2 / (a.length - 1) + (vb / b.length) ** 2 / (b.length - 1));
+  return ibeta(df / (df + t * t), df / 2, .5); }
+function chisq(table){ // table: rows = Gruppen, cols = Kategorien
+  const cols = table[0].map((_, j) => sum(table.map(r => r[j]))).map((s, j) => [s, j]).filter(([s]) => s > 0).map(([, j]) => j);
+  const t = table.map(r => cols.map(j => r[j])); const rs = t.map(sum), cs = t[0].map((_, j) => sum(t.map(r => r[j]))), n = sum(rs);
+  if (n === 0 || cols.length < 2 || rs.some(x => x === 0)) return null;
+  let x2 = 0, lowExp = false; t.forEach((r, i) => r.forEach((o, j) => { const e = rs[i] * cs[j] / n; if (e < 5) lowExp = true; x2 += (o - e) ** 2 / e; }));
+  const df = (t.length - 1) * (cols.length - 1); return { p: 1 - gammaP(df / 2, x2 / 2), x2, df, lowExp }; }
+const propP = (k1, n1, k2, n2) => (n1 && n2) ? chisq([[k1, n1 - k1], [k2, n2 - k2]])?.p ?? null : null;
+
+/* ---------------- Formatierung */
+const nf = (x, d = 0) => x === null || x === undefined || Number.isNaN(x) ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (k, n) => n ? nf(100 * k / n, 1) + ' %' : '–';
+const sec = ms => ms === null || ms === undefined ? '–' : (ms >= 60000 ? `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')} min` : nf(ms / 1000, 1) + ' s');
+function pfmt(p){ if (p === null || p === undefined || Number.isNaN(p)) return '<span class="muted">–</span>'; const s = p < .001 ? '< 0,001' : nf(p, 3); return p < .05 ? `<b>${s}</b>` : s; }
+
+/* ---------------- Tooltip */
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = 'block';
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+
+/* ======================================================================
+   Darstellung
+   ====================================================================== */
+function current(){
+  const D = build();
+  const exTest = $('#fTest').checked, onlyComplete = $('#fComplete').checked, exBias = $('#fBias').checked;
+  const all = D.sessions.filter(s => !(exTest && s.forced));
+  const ana = onlyComplete ? all.filter(s => s.completed) : all;
+  const qs = QS.filter(q => !(exBias && q.bias));
+  return { D, all, ana, qs, exBias, onlyComplete, by: (arr, v) => arr.filter(s => s.variant === v) };
+}
+
+function renderAll(){
+  if (!RAW) return;
+  const C = current(); DATA = C;
+  const biasQ = QS.find(q => q.bias); if (biasQ) $('#biasTag').textContent = biasQ.id;
+  renderOverview(C); renderBias(C); renderFunnel(C); renderTime(C); renderFeedback(C); renderGami(C); renderAnswers(C); renderExport(C);
+}
+
+/* Qualitätskennzahlen je Person */
+function quality(s, qs){
+  const ids = qs.map(q => q.id);
+  const lat = ids.map(id => s.latest[id]).filter(Boolean);
+  const answered = lat.filter(r => !r.skipped && r.answer !== null && r.answer !== undefined && r.answer !== '').length;
+  const skipped = lat.filter(r => r.skipped).length;
+  const changes = sum(lat.map(r => r.changes || 0));
+  const times = lat.map(r => r.time_ms).filter(x => x !== null);
+  const att = QS.find(q => q.attention !== undefined);
+  const attR = att && s.latest[att.id];
+  const attention = attR && !attR.skipped && attR.answer !== null ? (attR.answer === att.attention) : null;
+  const scaleIds = QS.filter(q => q.type === 'scale' && q.attention === undefined).map(q => q.id);
+  const sv = scaleIds.map(id => s.latest[id]).filter(r => r && !r.skipped && typeof r.answer === 'number').map(r => r.answer);
+  const straight = sv.length >= 6 ? sv.every(x => x === sv[0]) : null;
+  const textQ = QS.find(q => q.type === 'text' && q.section === 'konsum');
+  const tr = textQ && s.latest[textQ.id];
+  const textLen = tr && !tr.skipped && typeof tr.answer === 'string' ? tr.answer.trim().length : 0;
+  return { seen: lat.length, answered, skipped, changes, medTime: median(times), attention, straight, textLen };
+}
+
+function kpiRow(label, a, b, p, help){ return `<tr><td>${label}${help ? ` <span class="muted small" data-tip="${esc(help)}">ⓘ</span>` : ''}</td><td class="n">${a}</td><td class="n">${b}</td><td class="n">${pfmt(p)}</td></tr>`; }
+
+function renderOverview(C){
+  const A = C.by(C.all, 'A'), Bv = C.by(C.all, 'B');
+  const cA = A.filter(s => s.completed), cB = Bv.filter(s => s.completed);
+  const dA = cA.map(s => s.duration_ms).filter(Boolean), dB = cB.map(s => s.duration_ms).filter(Boolean);
+  const qa = C.by(C.ana, 'A').map(s => quality(s, C.qs)), qb = C.by(C.ana, 'B').map(s => quality(s, C.qs));
+  const rate = (arr, f) => { const v = arr.filter(x => x !== null && x !== undefined); return [v.filter(Boolean).length, v.length]; };
+  const skA = [sum(qa.map(q => q.skipped)), sum(qa.map(q => q.seen))], skB = [sum(qb.map(q => q.skipped)), sum(qb.map(q => q.seen))];
+  const atA = rate(qa.map(q => q.attention)), atB = rate(qb.map(q => q.attention));
+  const stA = rate(qa.map(q => q.straight)), stB = rate(qb.map(q => q.straight));
+  const spA = [C.by(C.ana, 'A').filter(s => s.speeder).length, C.by(C.ana, 'A').filter(s => s.completed).length];
+  const spB = [C.by(C.ana, 'B').filter(s => s.speeder).length, C.by(C.ana, 'B').filter(s => s.completed).length];
+  const tlA = qa.map(q => q.textLen), tlB = qb.map(q => q.textLen);
+  const chA = qa.map(q => q.changes), chB = qb.map(q => q.changes);
+  const tmA = qa.map(q => q.medTime).filter(x => x !== null), tmB = qb.map(q => q.medTime).filter(x => x !== null);
+  const devs = ['mobile', 'tablet', 'desktop'];
+  const devTxt = arr => devs.map(d => `${{ mobile: 'Smartphone', tablet: 'Tablet', desktop: 'Computer' }[d]} ${arr.filter(s => s.device_type === d).length}`).join(' · ');
+  const tests = C.D.sessions.filter(s => s.forced).length;
+  $('#secOverview').innerHTML = `<h2>Überblick: Version A (klassisch) vs. B (gamifiziert)</h2>
+    <p class="muted small">${C.all.length} Teilnahmen in der Auswertung${tests ? ` · ${tests} Testteilnahmen ${$('#fTest').checked ? 'ausgeschlossen' : 'enthalten'}` : ''}${C.D.orphans ? ` · ${C.D.orphans} verwaiste Datensätze ignoriert` : ''}.
+    p-Werte: Chi²-Test (Anteile) bzw. Welch-t-Test (Mittelwerte), explorativ und ohne Korrektur für multiples Testen.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lab"><i class="legend sw-a" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 0"></i>A gestartet / abgeschlossen</div><div class="val">${A.length} <span>/ ${cA.length}</span></div></div>
+      <div class="kpi"><div class="lab"><i class="legend sw-b" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 0"></i>B gestartet / abgeschlossen</div><div class="val">${Bv.length} <span>/ ${cB.length}</span></div></div>
+      <div class="kpi"><div class="lab">Abschlussquote A / B</div><div class="val">${pct(cA.length, A.length)} <span>/ ${pct(cB.length, Bv.length)}</span></div></div>
+      <div class="kpi"><div class="lab">Median Dauer A / B</div><div class="val">${sec(median(dA))} <span>/ ${sec(median(dB))}</span></div></div>
+    </div>
+    <div class="tablewrap" style="margin-top:16px"><table>
+      <thead><tr><th>Kennzahl</th><th class="n">A · klassisch</th><th class="n">B · gamifiziert</th><th class="n">p</th></tr></thead><tbody>
+      ${kpiRow('Gestartet (Einwilligung gegeben)', A.length, Bv.length, null)}
+      ${kpiRow('Abgeschlossen', `${cA.length} (${pct(cA.length, A.length)})`, `${cB.length} (${pct(cB.length, Bv.length)})`, propP(cA.length, A.length, cB.length, Bv.length))}
+      ${kpiRow('Abbruchquote', pct(A.length - cA.length, A.length), pct(Bv.length - cB.length, Bv.length), propP(A.length - cA.length, A.length, Bv.length - cB.length, Bv.length))}
+      ${kpiRow('Gesamtdauer (Median, abgeschlossen)', sec(median(dA)), sec(median(dB)), null)}
+      ${kpiRow('Gesamtdauer (Mittelwert, abgeschlossen)', sec(mean(dA)), sec(mean(dB)), welch(dA, dB))}
+      ${kpiRow('Zeit pro Frage (Median der Personen-Mediane)', sec(median(tmA)), sec(median(tmB)), welch(tmA, tmB), 'Sichtbare Zeit auf einer Frage, kumuliert über alle Besuche.')}
+      ${kpiRow('Übersprungene Fragen (Anteil)', pct(...skA), pct(...skB), propP(skA[0], skA[1], skB[0], skB[1]))}
+      ${kpiRow('Antwortänderungen pro Person (Ø)', nf(mean(chA), 2), nf(mean(chB), 2), welch(chA, chB))}
+      ${kpiRow('Aufmerksamkeitstest bestanden', `${pct(...atA)} (n=${atA[1]})`, `${pct(...atB)} (n=${atB[1]})`, propP(atA[0], atA[1], atB[0], atB[1]), 'Frage Q09: korrekt ist „Trifft eher nicht zu“.')}
+      ${kpiRow('Straightlining', `${pct(...stA)} (n=${stA[1]})`, `${pct(...stB)} (n=${stB[1]})`, propP(stA[0], stA[1], stB[0], stB[1]), 'Alle (mind. 6) beantworteten Skalenfragen exakt gleich beantwortet.')}
+      ${kpiRow('Speeder', pct(...spA), pct(...spB), propP(spA[0], spA[1], spB[0], spB[1]), 'Abgeschlossen in weniger als der Hälfte der Median-Gesamtdauer aller Abschlüsse.')}
+      ${kpiRow('Freitext Q15: Zeichen (Ø, 0 = leer)', nf(mean(tlA), 1), nf(mean(tlB), 1), welch(tlA, tlB))}
+      ${kpiRow('Freitext Q15 ausgefüllt', pct(tlA.filter(x => x > 0).length, tlA.length), pct(tlB.filter(x => x > 0).length, tlB.length), propP(tlA.filter(x => x > 0).length, tlA.length, tlB.filter(x => x > 0).length, tlB.length))}
+      ${kpiRow('Klicks pro Person (Ø)', nf(mean(C.by(C.ana, 'A').map(s => s.clicks)), 1), nf(mean(C.by(C.ana, 'B').map(s => s.clicks)), 1), welch(C.by(C.ana, 'A').map(s => s.clicks), C.by(C.ana, 'B').map(s => s.clicks)))}
+      ${kpiRow('Seite verlassen/Tab gewechselt (Ø)', nf(mean(C.by(C.ana, 'A').map(s => s.hidden_count)), 2), nf(mean(C.by(C.ana, 'B').map(s => s.hidden_count)), 2), null)}
+      ${kpiRow('Geräte', devTxt(A), devTxt(Bv), null)}
+      </tbody></table></div>`;
+}
+
+function distTable(q, sessA, sessB){
+  const opts = q.type === 'scale' ? DEF.scale5.map((l, i) => ({ v: i + 1, l })) : q.options;
+  const get = arr => arr.map(s => s.latest[q.id]).filter(r => r && !r.skipped && r.answer !== null && r.answer !== undefined);
+  const rA = get(sessA), rB = get(sessB);
+  const count = (rs, v) => q.type === 'multi' ? rs.filter(r => Array.isArray(r.answer) && r.answer.includes(v)).length : rs.filter(r => r.answer === v || String(r.answer) === String(v)).length;
+  return { opts, rA, rB, cA: opts.map(o => count(rA, o.v)), cB: opts.map(o => count(rB, o.v)) };
+}
+function barsHTML(t, multi){
+  const max = Math.max(1, ...t.opts.map((_, i) => Math.max(t.rA.length ? t.cA[i] / t.rA.length : 0, t.rB.length ? t.cB[i] / t.rB.length : 0)));
+  const row = (cls, k, n, name) => { const p = n ? k / n : 0; return `<div class="barrow" data-tip="${esc(name)}: ${k} von ${n} (${pct(k, n)})"><div class="track"><div class="bar ${cls}" style="width:${(p / max * 100).toFixed(1)}%"></div></div><span style="min-width:48px">${n ? nf(100 * p, 0) + ' %' : '–'}</span></div>`; };
+  return `<div class="bars">${t.opts.map((o, i) => `<div class="lab">${esc(o.l)}</div><div class="pair">${row('sw-a', t.cA[i], t.rA.length, 'A · ' + o.l)}${row('sw-b', t.cB[i], t.rB.length, 'B · ' + o.l)}</div>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">n: A ${t.rA.length} · B ${t.rB.length}${multi ? ' · Mehrfachauswahl: Anteil der Personen, die die Option gewählt haben' : ''}</p>`;
+}
+const legendHTML = `<div class="legend"><span><i class="sw-a"></i>A · klassisch</span><span><i class="sw-b"></i>B · gamifiziert</span></div>`;
+
+function renderBias(C){
+  const q = QS.find(x => x.bias);
+  if (!q) { $('#secBias').innerHTML = ''; return; }
+  const sA = C.by(C.ana, 'A'), sB = C.by(C.ana, 'B');
+  const t = distTable(q, sA, sB);
+  const cs = chisq([t.cA, t.cB]);
+  const tvd = t.rA.length && t.rB.length ? 0.5 * sum(t.opts.map((_, i) => Math.abs(t.cA[i] / t.rA.length - t.cB[i] / t.rB.length))) : null;
+  const played = sB.filter(s => s.game_plays > 0);
+  const auto = played.filter(s => s.game_auto === true).length;
+  const manual = played.filter(s => s.game_auto === false).length;
+  const easy = ['clothes', 'books'], hard = ['electronics', 'none'];
+  const share = (rs, set) => rs.length ? rs.filter(r => set.includes(r.answer)).length / rs.length : null;
+  const bt = (arr) => sB.filter(s => s.game_auto === arr).map(s => s.latest[q.id]).filter(r => r && !r.skipped && r.answer);
+  const rowsGame = t.opts.map(o => `<tr><td>${esc(o.l)}</td><td class="n">${bt(false).filter(r => r.answer === o.v).length}</td><td class="n">${bt(true).filter(r => r.answer === o.v).length}</td></tr>`).join('');
+  $('#secBias').innerHTML = `<div class="qhead"><h2>Bias-Frage</h2><span class="tag bias">${esc(q.id)} · is_bias_question = TRUE</span></div>
+    <p class="muted" style="margin:4px 0 10px">„${esc(q.text)}“ – in B als Minispiel „Fang deine Antwort“. ${C.exBias ? '<b>Diese Frage ist aktuell aus Überblick, Zeiten, Antwortverteilungen und Export ausgeschlossen.</b>' : ''}</p>
+    <div class="grid2">
+      <div>${legendHTML}${barsHTML(t)}</div>
+      <div><div class="tablewrap"><table><tbody>
+        <tr><td>Unterschied der Verteilungen (Chi²)</td><td class="n">${cs ? `χ²=${nf(cs.x2, 2)}, df=${cs.df}, p=${pfmt(cs.p)}${cs.lowExp ? ' <span class="muted small" data-tip="Einige erwartete Häufigkeiten &lt; 5 – p-Wert nur grob.">⚠</span>' : ''}` : '–'}</td></tr>
+        <tr><td>Totale Variationsdistanz A↔B <span class="muted small" data-tip="Anteil der Antworten, der sich zwischen den Versionen „verschiebt“: 0 = identisch, 1 = völlig verschieden.">ⓘ</span></td><td class="n">${tvd === null ? '–' : nf(100 * tvd, 1) + ' %'}</td></tr>
+        <tr><td>Anteil „leichte“ Optionen (Kleidung, Bücher) A / B</td><td class="n">${share(t.rA, easy) === null ? '–' : pct(share(t.rA, easy), 1)} / ${share(t.rB, easy) === null ? '–' : pct(share(t.rB, easy), 1)}</td></tr>
+        <tr><td>Anteil „schwere“ Optionen (Elektronik, Nichts davon) A / B</td><td class="n">${share(t.rA, hard) === null ? '–' : pct(share(t.rA, hard), 1)} / ${share(t.rB, hard) === null ? '–' : pct(share(t.rB, hard), 1)}</td></tr>
+        <tr><td>B: Spiel gestartet</td><td class="n">${played.length} von ${sB.filter(s => s.maxIdx >= QS.indexOf(q)).length} Personen, die die Frage erreichten</td></tr>
+        <tr><td>B: Ergebnis per Zeitablauf automatisch zugewiesen</td><td class="n">${pct(auto, auto + manual)} (${auto})</td></tr>
+        <tr><td>B: Fehlklicks pro Spielende:r (Ø)</td><td class="n">${nf(mean(played.map(s => s.game_misses)), 2)}</td></tr>
+        <tr><td>B: Wiederholungen (Ø, kosten 20 Punkte)</td><td class="n">${nf(mean(played.map(s => s.game_replays)), 2)}</td></tr>
+        <tr><td>Zeit auf der Frage (Median) A / B</td><td class="n">${sec(median(sA.map(s => s.latest[q.id]?.time_ms).filter(x => x != null)))} / ${sec(median(sB.map(s => s.latest[q.id]?.time_ms).filter(x => x != null)))}</td></tr>
+      </tbody></table></div>
+      <details style="margin-top:12px"><summary>B: Antworten nach Art des Fangens</summary>
+        <table style="margin-top:8px"><thead><tr><th>Option</th><th class="n">Gezielt gefangen</th><th class="n">Automatisch (Zeit)</th></tr></thead><tbody>${rowsGame}</tbody></table></details>
+      </div>
+    </div>`;
+}
+
+/* Abbruch-Funnel als Liniendiagramm (SVG) */
+function renderFunnel(C){
+  const A = C.by(C.all, 'A'), Bv = C.by(C.all, 'B');
+  const pts = arr => QS.map((q, i) => arr.length ? arr.filter(s => s.maxIdx >= i).length / arr.length : null);
+  const pA = pts(A), pB = pts(Bv);
+  const W = 520, H = 230, L = 40, R = 12, T = 12, Bm = 34, n = QS.length;
+  const x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - Bm) * (1 - v);
+  const path = p => p.map((v, i) => v === null ? '' : `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const grid = [0, .25, .5, .75, 1].map(v => `<line class="gridline" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join('');
+  const xl = QS.map((q, i) => (i % 3 === 0 || i === n - 1) ? `<text x="${x(i)}" y="${H - Bm + 16}" text-anchor="middle">${q.id}</text>` : '').join('');
+  const hits = QS.map((q, i) => `<rect x="${x(i) - (W - L - R) / (n - 1) / 2}" y="${T}" width="${(W - L - R) / (n - 1)}" height="${H - T - Bm}" fill="transparent" data-tip="<b>${q.id}</b> erreicht<br>A: ${pA[i] === null ? '–' : nf(pA[i] * 100, 1) + ' %'}<br>B: ${pB[i] === null ? '–' : nf(pB[i] * 100, 1) + ' %'}"/>`).join('');
+  const drops = arr => { const m = {}; arr.filter(s => !s.completed).forEach(s => m[s.abandon_q] = (m[s.abandon_q] || 0) + 1); return m; };
+  const dA = drops(A), dB = drops(Bv); const keys = [...new Set([...Object.keys(dA), ...Object.keys(dB)])].sort();
+  $('#secFunnel').innerHTML = `<h2>Abbrüche: Wer erreicht welche Frage?</h2>${legendHTML}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Anteil der Teilnehmenden, die jede Frage erreichen, je Version">${grid}${xl}
+      <path d="${path(pA)}" fill="none" stroke="var(--series-1)" stroke-width="2"/><path d="${path(pB)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>${hits}</svg>
+    <h3>Letzte gesehene Frage bei Abbruch</h3>
+    ${keys.length ? `<table><thead><tr><th>Frage</th><th class="n">A</th><th class="n">B</th></tr></thead><tbody>${keys.map(k => `<tr><td>${esc(k)}</td><td class="n">${dA[k] || 0}</td><td class="n">${dB[k] || 0}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch keine Abbrüche.</p>'}`;
+}
+
+/* Zeit pro Frage (Median) als gruppierte Balken */
+function renderTime(C){
+  const qs = C.qs;
+  const med = (v, q) => median(C.by(C.ana, v).map(s => s.latest[q.id]?.time_ms).filter(x => x !== null && x !== undefined));
+  const mA = qs.map(q => med('A', q)), mB = qs.map(q => med('B', q));
+  const max = Math.max(1000, ...mA.filter(Boolean), ...mB.filter(Boolean));
+  const W = 520, rowH = 22, L = 44, R = 60, H = qs.length * rowH + 8;
+  const w = v => v ? (W - L - R) * v / max : 0;
+  const rows = qs.map((q, i) => { const y0 = 4 + i * rowH;
+    return `<text x="${L - 6}" y="${y0 + 14}" text-anchor="end">${q.id}</text>
+      <rect x="${L}" y="${y0 + 2}" width="${w(mA[i]).toFixed(1)}" height="8" rx="2" fill="var(--series-1)"/>
+      <rect x="${L}" y="${y0 + 11}" width="${w(mB[i]).toFixed(1)}" height="8" rx="2" fill="var(--series-2)"/>
+      <text x="${L + Math.max(w(mA[i]), w(mB[i])) + 6}" y="${y0 + 15}">${mA[i] ? nf(mA[i] / 1000, 1) : '–'} / ${mB[i] ? nf(mB[i] / 1000, 1) : '–'} s</text>
+      <rect x="0" y="${y0}" width="${W}" height="${rowH}" fill="transparent" data-tip="<b>${q.id}</b> ${esc(q.text.slice(0, 70))}${q.text.length > 70 ? '…' : ''}<br>Median A: ${sec(mA[i])}<br>Median B: ${sec(mB[i])}"/>`; }).join('');
+  $('#secTime').innerHTML = `<h2>Bearbeitungszeit pro Frage (Median)</h2>${legendHTML}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Median der Bearbeitungszeit je Frage und Version">${rows}</svg>`;
+}
+
+function renderFeedback(C){
+  const fq = QS.filter(q => q.section === 'feedback' && q.type !== 'text');
+  const sA = C.by(C.ana, 'A'), sB = C.by(C.ana, 'B');
+  const numv = (arr, q) => arr.map(s => s.latest[q.id]).filter(r => r && !r.skipped && r.answer !== null).map(r => Number(r.answer)).filter(Number.isFinite);
+  const rows = fq.map(q => {
+    if (q.type === 'scale' || q.id === 'F06') { const a = numv(sA, q), b = numv(sB, q);
+      return `<tr><td><b>${q.id}</b> ${esc(q.text)}</td><td class="n">${nf(mean(a), 2)} <span class="muted small">(n=${a.length})</span></td><td class="n">${nf(mean(b), 2)} <span class="muted small">(n=${b.length})</span></td><td class="n">${pfmt(welch(a, b))}</td></tr>`; }
+    const t = distTable(q, sA, sB); const c = chisq([t.cA, t.cB]);
+    const fmt = (cs, n) => t.opts.map((o, i) => `${esc(o.l)} ${pct(cs[i], n)}`).join('<br>');
+    return `<tr><td><b>${q.id}</b> ${esc(q.text)}</td><td class="n small">${fmt(t.cA, t.rA.length)}</td><td class="n small">${fmt(t.cB, t.rB.length)}</td><td class="n">${pfmt(c?.p)}</td></tr>`;
+  }).join('');
+  const txt = QS.filter(q => q.section === 'feedback' && q.type === 'text');
+  $('#secFeedback').innerHTML = `<h2>Motivation, Verständlichkeit &amp; Zufriedenheit</h2>
+    <p class="muted small">Skalen 1 = „Trifft gar nicht zu“ bis 5 = „Trifft voll zu“ (F06: 1 = sehr unzufrieden … 5 = sehr zufrieden). Mittelwerte, Welch-t-Test.</p>
+    <div class="tablewrap"><table><thead><tr><th>Frage</th><th class="n">A</th><th class="n">B</th><th class="n">p</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${txt.map(q => { const list = C.ana.map(s => ({ v: s.variant, r: s.latest[q.id] })).filter(x => x.r && !x.r.skipped && typeof x.r.answer === 'string' && x.r.answer.trim());
+      return `<details style="margin-top:14px"><summary>${q.id}: ${esc(q.text)} (${list.length} Antworten)</summary><ul>${list.map(x => `<li><span class="tag">${x.v}</span> ${esc(x.r.answer)}</li>`).join('')}</ul></details>`; }).join('')}`;
+}
+
+function renderGami(C){
+  const sB = C.by(C.ana, 'B');
+  const reached = sB.filter(s => s.maxIdx >= 0);
+  const badgeDist = {}; sB.forEach(s => s.events.filter(e => e.event_type === 'badge_earned').forEach(e => { const k = e.detail?.badge; badgeDist[k] = (badgeDist[k] || 0) + 1; }));
+  const comp = sB.filter(s => s.completed), incomp = sB.filter(s => !s.completed);
+  $('#secGami').innerHTML = `<h2>Interaktionen mit Gamification-Elementen (nur B)</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">Punkte (Ø, abgeschlossen)</div><div class="val">${nf(mean(comp.map(s => s.points).filter(x => x != null)), 0)}</div></div>
+      <div class="kpi"><div class="lab">Abzeichen pro Person (Ø)</div><div class="val">${nf(mean(reached.map(s => s.badges)), 1)}</div></div>
+      <div class="kpi"><div class="lab">Abzeichen-Übersicht geöffnet</div><div class="val">${pct(reached.filter(s => s.badge_panel_opens > 0).length, reached.length)}<span> der Personen</span></div></div>
+      <div class="kpi"><div class="lab">Abzeichen-Hinweis angeklickt</div><div class="val">${pct(reached.filter(s => s.toast_clicks > 0).length, reached.length)}</div></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div><h3>Verdiente Abzeichen</h3><table><tbody>${Object.entries(badgeDist).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v}</td><td class="n">${pct(v, reached.length)}</td></tr>`).join('') || '<tr><td class="muted">Noch keine Daten</td></tr>'}</tbody></table></div>
+      <div><h3>Punkte: Abschluss vs. Abbruch</h3><table><tbody>
+        <tr><td>Ø Punkte bei Abschluss</td><td class="n">${nf(mean(comp.map(s => s.points).filter(x => x != null)), 0)}</td></tr>
+        <tr><td>Ø Punkte beim Abbruch</td><td class="n">${nf(mean(incomp.map(s => s.points).filter(x => x != null)), 0)}</td></tr>
+        <tr><td>Ø Übersicht-Öffnungen pro Person</td><td class="n">${nf(mean(reached.map(s => s.badge_panel_opens)), 2)}</td></tr>
+      </tbody></table></div>
+    </div>`;
+}
+
+function renderAnswers(C){
+  const sA = C.by(C.ana, 'A'), sB = C.by(C.ana, 'B');
+  const blocks = C.qs.filter(q => q.type !== 'text').map(q => {
+    if (q.type === 'slider') {
+      const v = arr => arr.map(s => s.latest[q.id]).filter(r => r && !r.skipped && r.answer !== null).map(r => Number(r.answer));
+      const a = v(sA), b = v(sB);
+      return `<div class="q"><div class="qhead"><b>${q.id}</b><span>${esc(q.text)}</span></div>
+        <table style="max-width:560px;margin-top:6px"><thead><tr><th></th><th class="n">A</th><th class="n">B</th></tr></thead><tbody>
+        <tr><td>Mittelwert</td><td class="n">${nf(mean(a), 1)} ${q.unit || ''}</td><td class="n">${nf(mean(b), 1)} ${q.unit || ''}</td></tr>
+        <tr><td>Median</td><td class="n">${nf(median(a), 1)}</td><td class="n">${nf(median(b), 1)}</td></tr>
+        <tr><td>n</td><td class="n">${a.length}</td><td class="n">${b.length}</td></tr>
+        <tr><td>p (Welch)</td><td class="n" colspan="2">${pfmt(welch(a, b))}</td></tr></tbody></table></div>`;
+    }
+    const t = distTable(q, sA, sB);
+    const c = q.type === 'multi' ? null : chisq([t.cA, t.cB]);
+    return `<div class="q"><div class="qhead"><b>${q.id}</b><span>${esc(q.text)}</span>${q.bias ? '<span class="tag bias">Bias-Frage</span>' : ''}${q.attention !== undefined ? '<span class="tag">Aufmerksamkeitstest</span>' : ''}
+      ${c ? `<span class="muted small">Chi² p = ${pfmt(c.p)}</span>` : ''}</div>${barsHTML(t, q.type === 'multi')}</div>`;
+  }).join('');
+  $('#secAnswers').innerHTML = `<h2>Antwortverteilungen je Frage</h2>${legendHTML}${blocks}`;
+}
+
+/* ======================================================================
+   Export
+   ====================================================================== */
+function tables(C){
+  const qs = C.qs, ids = new Set(qs.map(q => q.id));
+  const val = a => a === null || a === undefined ? '' : Array.isArray(a) ? a.join('|') : a;
+  const wide = C.all.map(s => {
+    const q = quality(s, qs);
+    const row = { session_id: s.id, code: s.code, variant: s.variant, test_session: s.forced, started_at: s.started_at, ended_at: s.ended_at || '',
+      completed: s.completed, duration_s: s.duration_ms != null ? +(s.duration_ms / 1000).toFixed(1) : '', active_s: s.active_ms != null ? +(s.active_ms / 1000).toFixed(1) : '',
+      abandoned_at: s.abandon_q || '', device_type: s.device_type, viewport: s.viewport, touch: s.touch, reduced_motion: s.reduced_motion,
+      answered: q.answered, skipped: q.skipped, answer_changes: q.changes, clicks: s.clicks, page_hidden: s.hidden_count, resumes: s.resumes,
+      attention_pass: q.attention === null ? '' : q.attention, straightlining: q.straight === null ? '' : q.straight, speeder: s.speeder, q15_text_length: q.textLen,
+      points: s.points ?? '', badges: s.badges, badge_panel_opens: s.badge_panel_opens, badge_toast_clicks: s.toast_clicks,
+      game_plays: s.game_plays, game_misses: s.game_misses, game_replays: s.game_replays, game_auto_assigned: s.game_auto === null ? '' : s.game_auto,
+      game_input: s.game_input || '', game_ms: s.game_ms ?? '' };
+    qs.forEach(qq => { const r = s.latest[qq.id];
+      row[qq.id + (qq.bias ? '_BIAS' : '')] = r ? (r.skipped ? '(übersprungen)' : val(r.answer)) : '';
+      row[qq.id + '_time_s'] = r && r.time_ms != null ? +(r.time_ms / 1000).toFixed(1) : '';
+      row[qq.id + '_changes'] = r ? r.changes ?? '' : ''; });
+    return row;
+  });
+  const responses = C.all.flatMap(s => s.respAll.filter(r => ids.has(r.question_id)).map(r => ({ ...r, variant: s.variant, is_latest: s.latest[r.question_id] === r, answer: val(r.answer) })));
+  const events = C.all.flatMap(s => s.events.filter(e => !e.question_id || ids.has(e.question_id) || !C.exBias).map(e => ({ ...e, variant: s.variant, detail: e.detail === null ? '' : JSON.stringify(e.detail) })));
+  const sessions = C.all.map(s => ({ id: s.id, code: s.code, variant: s.variant, forced_variant: s.forced, started_at: s.started_at, ended_at: s.ended_at || '', completed: s.completed,
+    duration_ms: s.duration_ms ?? '', device_type: s.device_type, viewport: s.viewport, touch: s.touch, reduced_motion: s.reduced_motion, app_version: s.app_version }));
+  const codebook = QS.map(q => ({ question_id: q.id, section: q.section, type: q.type, bias_question: !!q.bias, excluded_in_export: C.exBias && !!q.bias, text: q.text,
+    options: q.type === 'scale' ? DEF.scale5.map((l, i) => `${i + 1}=${l}`).join(' | ') : (q.options || []).map(o => `${o.v}=${o.l}`).join(' | ') }));
+  return { Teilnahmen_breit: wide, Antworten_lang: responses, Paradata_Events: events, Sessions: sessions, Codebuch: codebook };
+}
+function csv(rows){
+  if (!rows.length) return '';
+  const cols = [...rows.reduce((s, r) => { Object.keys(r).forEach(k => s.add(k)); return s; }, new Set())];
+  const cell = v => { if (v === null || v === undefined) return ''; let s = typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v);
+    if (typeof v === 'number') s = s.replace('.', ','); else if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return '\ufeff' + [cols.join(';'), ...rows.map(r => cols.map(c => cell(r[c])).join(';'))].join('\r\n');
+}
+function download(name, content, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+function loadXLSX(){ return new Promise((res, rej) => { if (window.XLSX) return res(window.XLSX);
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => rej(new Error('Excel-Bibliothek konnte nicht geladen werden.')); document.head.appendChild(s); }); }
+
+function renderExport(C){
+  const T = tables(C);
+  $('#secExport').innerHTML = `<h2>Export</h2>
+    <p class="muted small">Es gelten die Filter oben (Testteilnahmen${C.exBias ? ', Bias-Frage ausgeschlossen' : ''}). CSV: Trennzeichen Semikolon, UTF-8 – öffnet direkt in Excel (DE). In Python: <code>pd.read_csv(datei, sep=';', decimal=',')</code>.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn primary" type="button" id="xX">⬇ Excel (alle Tabellen)</button>
+      ${Object.keys(T).map(k => `<button class="btn" type="button" data-csv="${k}">⬇ CSV: ${k.replace(/_/g, ' ')} (${T[k].length})</button>`).join('')}
+    </div>
+    <h3>Teilnahme-Code nachschlagen</h3>
+    <div style="display:flex;gap:8px;max-width:460px"><input type="text" id="codeIn" placeholder="z. B. 3F2A9C1B"><button class="btn" type="button" id="codeBtn">Suchen</button></div>
+    <div id="codeOut" class="small" style="margin-top:8px"></div>`;
+  $('#secExport').querySelectorAll('[data-csv]').forEach(b => b.onclick = () => download(`umfrage_${b.dataset.csv}_${stamp()}.csv`, csv(T[b.dataset.csv]), 'text/csv;charset=utf-8'));
+  $('#xX').onclick = async () => {
+    try { const X = await loadXLSX(); const wb = X.utils.book_new();
+      Object.entries(T).forEach(([k, rows]) => X.utils.book_append_sheet(wb, X.utils.json_to_sheet(rows.length ? rows : [{ hinweis: 'keine Daten' }]), k.slice(0, 31)));
+      const buf = X.write(wb, { type: 'array', bookType: 'xlsx', compression: true });
+      download(`umfrage_export_${stamp()}.xlsx`, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    } catch (e) { alert(e.message); }
+  };
+  $('#codeBtn').onclick = () => {
+    const c = $('#codeIn').value.trim().toUpperCase(); const s = C.D.sessions.find(x => x.code === c);
+    $('#codeOut').innerHTML = s ? `Gefunden: Session <code>${s.id}</code> · Version ${s.variant} · ${s.completed ? 'abgeschlossen' : 'abgebrochen'}.<br>Zum Löschen im Google Sheet in allen drei Blättern die Zeilen mit dieser ID (Spalte <code>id</code> bzw. <code>session_id</code>) entfernen.` : 'Kein Treffer.';
+  };
+}
+})();
+</script>
+</body>
+</html>
