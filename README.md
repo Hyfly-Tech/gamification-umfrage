@@ -54,6 +54,29 @@ Diese Mechaniken erzeugen zusätzlich Verzerrung:
 
 Markierung im Datensatz: `responses.is_bias_question = TRUE` (in beiden Versionen). Im breiten Export heißt die Spalte `Q11_BIAS`, im Codebuch steht `bias_question = TRUE`. Im Adminbereich lässt sich die Frage per Haken aus Auswertung und Export ausschließen.
 
+## Faire Minispiele in Version B
+
+Neben der Bias-Frage gibt es in B sieben weitere Fragen als Minispiele. Welche das sind, steht im Fragebogen unter `"game"`:
+
+| Frage | Spiel | Bedienung |
+|---|---|---|
+| Q01 | `claw` Greifautomat | Greifer mit ◀ ▶ oder per Antippen über die Kapsel fahren, dann „Greifen!“ |
+| Q04, Q13 | `shelf` Regal-Wurf | Einkaufstüte ins passende Regal ziehen oder ein Regal antippen |
+| Q06 | `jar` Korb füllen | Im Korb auf die Höhe tippen, alternativ gedrückt halten, mit −/+ feinjustieren |
+| Q07 | `cards` Karten ausspielen | Karte antippen |
+| Q12 | `cart` Einkaufswagen | Produkte in den Wagen werfen oder wieder herausnehmen |
+| Q14 | `arcade` Arcade-Tasten | Taste ½ Sekunde gedrückt halten |
+
+Diese Spiele sind **bewusst fair** gebaut:
+- Alle Optionen sind gleich groß und ohne Zeitdruck erreichbar.
+- Es gibt keine Voreinstellung.
+- Die Antwort lässt sich kostenlos ändern.
+
+Unterschiede zwischen A und B bei diesen Fragen zeigen damit den Effekt der spielerischen Eingabe selbst, nicht den einer manipulierten Mechanik. Die Antworten werden ganz normal in `responses` gespeichert. Die Interaktionen landen als `minigame_start`, `minigame_action` und `minigame_done` in `events`.
+
+Ein Spiel entfernen: Den Eintrag `"game": "…"` bei der Frage löschen.
+Ein Spiel hinzufügen: Bei einer passenden Frage `"game": "claw"` usw. eintragen. `claw`, `cards` und `arcade` funktionieren für Einfachauswahl, `shelf` für 5er-Skalen, `jar` für Schieberegler, `cart` für Mehrfachauswahl.
+
 ## Datenstruktur
 
 - **sessions**: eine Zeile pro Teilnahme. Felder: `variant`, `forced_variant`, `started_at`, `device_type`, Bildschirmbreiten-Klasse, `touch`.

@@ -15,7 +15,7 @@
 <script type="application/json" id="survey-config">
 {
   "endpoint": "https://script.google.com/macros/s/AKfycbyb8nVBXV5zT4pkJyCZ3zbBBLwJOnCZe_Mg6WmwO4CAGDquInE1w1DS1oD8P8K1kfU4oA/exec",
-  "appVersion": "2.0.0",
+  "appVersion": "2.1.0",
   "contact": ""
 }
 </script>
@@ -24,7 +24,8 @@
      FRAGEBOGEN – einzige Quelle für Fragen & Antworten (admin.html liest ihn mit).
      Typen: single | multi | scale | slider | text
      Option-Werte ("v") nicht nachträglich ändern, sonst passen alte Daten nicht mehr.
-     "bias": true markiert die Frage, die in Version B als Minispiel erscheint.
+     "bias": true markiert die absichtlich unfaire Minispiel-Frage (Version B).
+     "game": "claw|shelf|jar|cards|cart|arcade" macht die Frage in Version B zu einem fairen Minispiel.
      ===================================================================== -->
 <script type="application/json" id="survey-definition">
 {
@@ -34,7 +35,7 @@
   },
   "scale5": ["Trifft gar nicht zu", "Trifft eher nicht zu", "Teils, teils", "Trifft eher zu", "Trifft voll zu"],
   "questions": [
-    { "id": "Q01", "section": "konsum", "type": "single",
+    { "id": "Q01", "section": "konsum", "game": "claw", "type": "single",
       "text": "Wie oft kaufst du Lebensmittel ein?",
       "options": [
         {"v": "daily", "l": "(Fast) täglich"},
@@ -62,7 +63,7 @@
         {"v": "packaging", "l": "Wenig Verpackung"},
         {"v": "deals", "l": "Angebote & Rabatte"}
       ]},
-    { "id": "Q04", "section": "konsum", "type": "scale",
+    { "id": "Q04", "section": "konsum", "game": "shelf", "type": "scale",
       "text": "„Ich plane meine Einkäufe im Voraus, z. B. mit einer Einkaufsliste.“" },
     { "id": "Q05", "section": "konsum", "type": "single",
       "text": "Wie bezahlst du im Geschäft meistens?",
@@ -73,10 +74,10 @@
         {"v": "mobile", "l": "Smartphone oder Smartwatch"},
         {"v": "mixed", "l": "Ganz unterschiedlich"}
       ]},
-    { "id": "Q06", "section": "konsum", "type": "slider", "min": 0, "max": 100, "step": 5, "unit": "%",
+    { "id": "Q06", "section": "konsum", "game": "jar", "type": "slider", "min": 0, "max": 100, "step": 5, "unit": "%",
       "text": "Welcher Anteil deiner Kleidungs- und Schuhkäufe findet online statt?",
       "hint": "Schieberegler bewegen – 0 % = nie online, 100 % = nur online" },
-    { "id": "Q07", "section": "konsum", "type": "single",
+    { "id": "Q07", "section": "konsum", "game": "cards", "type": "single",
       "text": "Wie oft kaufst du spontan etwas, das du eigentlich nicht geplant hattest?",
       "options": [
         {"v": "never", "l": "Nie"},
@@ -109,7 +110,7 @@
         {"v": "sports", "l": "Fahrrad & Sportgeräte"},
         {"v": "none", "l": "Nichts davon"}
       ]},
-    { "id": "Q12", "section": "konsum", "type": "multi",
+    { "id": "Q12", "section": "konsum", "game": "cart", "type": "multi",
       "text": "Welche Informationsquellen nutzt du vor größeren Anschaffungen?", "hint": "Mehrere Antworten möglich",
       "options": [
         {"v": "reviews", "l": "Online-Bewertungen"},
@@ -120,9 +121,9 @@
         {"v": "store", "l": "Beratung im Geschäft"},
         {"v": "nothing", "l": "Ich informiere mich nicht vorher"}
       ]},
-    { "id": "Q13", "section": "konsum", "type": "scale",
+    { "id": "Q13", "section": "konsum", "game": "shelf", "type": "scale",
       "text": "„Bevor ich etwas für mehr als 50 € kaufe, vergleiche ich Preise.“" },
-    { "id": "Q14", "section": "konsum", "type": "single",
+    { "id": "Q14", "section": "konsum", "game": "arcade", "type": "single",
       "text": "Wie viele kostenpflichtige Abos (Streaming, Apps, Boxen usw.) hast du aktuell?",
       "options": [
         {"v": "none", "l": "Keine"},
@@ -364,6 +365,75 @@ body.v-B{--accent:#6a4ce2;--accent-soft:#f0ecff;background:linear-gradient(120de
 .cert h2{margin:6px 0 2px;font-size:22px}
 .record{display:inline-block;background:#f2a600;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;animation:flicker 1.2s infinite}
 
+/* ---------- Faire Minispiele (nur Version B) ---------- */
+.mg-how{margin-top:-6px}
+.mg-ctrl{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.mg-ctrl .btn{min-width:64px}
+@media (max-width:560px){.mg-ctrl{flex-wrap:nowrap;gap:6px}.mg-ctrl .btn{min-width:0;padding:12px 14px}}
+.mg-result{margin-top:14px;padding:12px 14px;background:#f6f3ff;border-radius:12px;font-size:15px;text-align:center}
+/* Greifautomat */
+.claw-box{position:relative;height:250px;border-radius:16px;background:linear-gradient(#2b1f63,#1b1440);overflow:hidden;border:4px solid #f2a600;box-shadow:inset 0 0 0 3px #1b1440}
+.claw{position:absolute;top:0;width:56px;height:60px;transition:left .3s cubic-bezier(.3,.9,.3,1);z-index:3;display:flex;flex-direction:column;align-items:center}
+.claw .rope{width:3px;height:20px;background:#d9d1f7;transition:height .3s ease}
+.claw .hook{font-size:30px;line-height:1}
+.claw.drop .rope{height:120px}
+.caps{position:absolute;left:8px;right:8px;bottom:10px;display:grid;gap:8px}
+.cap{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 2px;border-radius:12px;font-weight:700;font-size:13px;line-height:1.2}
+.cap .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .3s}
+.cap.aim{background:rgba(255,255,255,.1)}
+.cap.got .ball{transform:translateY(-14px) scale(1.1);box-shadow:0 0 0 4px #f2a600,0 4px 18px rgba(242,166,0,.7)}
+@media (max-width:560px){.cap .ball{width:42px;height:42px}.cap{font-size:12px}}
+/* Regal */
+.shelf-box{display:flex;flex-direction:column;gap:12px}
+.bag-home{min-height:62px;display:grid;place-items:center;border:2px dashed #d9d1f7;border-radius:14px}
+.bag{font-size:44px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1}
+.bag.dragging{position:fixed;z-index:99;cursor:grabbing;transform:scale(1.2) rotate(-8deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.bag.pop{animation:pop .35s ease}
+.shelves{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.shelf{border:0;border-radius:12px;background:#fff;box-shadow:inset 0 -8px 0 var(--c),0 2px 8px rgba(0,0,0,.08);padding:10px 6px 16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;min-height:118px;border:2px solid #ece7ff}
+.shelf .slot{height:48px;display:grid;place-items:center}
+.shelf.on{border-color:var(--c);background:#faf8ff}
+@media (max-width:560px){.shelves{grid-template-columns:1fr}.shelf{flex-direction:row;min-height:56px;padding:6px 12px 10px;font-size:15px;text-align:left}.shelf .slot{width:50px;height:44px}.bag{font-size:36px}}
+/* Korb */
+.jar-box{display:flex;justify-content:center;gap:10px;align-items:stretch}
+.jar-scale{display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0}
+.jar{position:relative;width:150px;height:200px;cursor:pointer;touch-action:none;border:4px solid #6a4ce2;border-top:0;border-radius:0 0 30px 30px;background:#fff;overflow:hidden}
+.jar-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#6a4ce2,#ee7fac);transition:height .05s linear}
+.jar-fill::after{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:50%;background:#f7c3d8}
+.jar-val{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900;color:#1f1640;text-shadow:0 0 6px #fff,0 0 6px #fff}
+#jh{touch-action:none;user-select:none;-webkit-user-select:none}
+/* Karten */
+.card-table{min-height:150px;border-radius:16px;background:radial-gradient(circle,#1f8a5b,#146b46);display:grid;place-items:center;margin-bottom:14px;border:4px solid #7a4b00}
+.card-table .muted{color:#ffffff99}
+.hand{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.pcard{width:104px;height:138px;border-radius:12px;background:#fff;border:3px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.2;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.12);transition:transform .2s}
+.pcard:hover{transform:translateY(-8px)}
+.pcard .suit{font-size:26px}
+.pcard.played{opacity:.35;transform:translateY(8px)}
+.pcard.big{width:120px;height:160px;font-size:15px;cursor:default}
+.pcard.flip{animation:flipIn .45s ease}
+@keyframes flipIn{0%{transform:rotateY(90deg) translateY(60px)}100%{transform:none}}
+@media (max-width:560px){.hand{flex-wrap:nowrap;gap:5px}.pcard{width:auto;flex:1 1 0;min-width:0;height:100px;font-size:11.5px;padding:6px 3px;gap:5px;border-width:2px}.pcard .suit{font-size:20px}.card-table{min-height:118px}.pcard.big{width:96px;height:118px;flex:none}}
+/* Einkaufswagen */
+.cart-area{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:start}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.prod{border:2px solid #ece7ff;background:#fff;border-radius:12px;padding:10px 8px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;font-size:14px;font-weight:600;line-height:1.2;min-height:56px}
+.prod .pi{font-size:24px}
+.prod.in{border-color:var(--c);background:#faf8ff;opacity:.6}
+.trolley{position:sticky;top:10px;border-radius:16px;background:#f6f3ff;padding:10px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
+.tro-in{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:24px;min-height:40px}
+.tro-ic{font-size:64px;line-height:1}
+@media (max-width:560px){.cart-area{grid-template-columns:1fr}.trolley{position:static;min-height:auto;flex-direction:row;align-items:center;justify-content:space-between}.tro-ic{font-size:44px}}
+/* Arcade */
+.arcade{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 10px;justify-items:center;padding:8px 0}
+.ar-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:700;font-size:14px;line-height:1.2}
+.ar-btn{width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle at 35% 30%,#ffffff88,var(--c) 55%) content-box,conic-gradient(#f2a600 calc(var(--p)*360deg),#e8e3fb 0) border-box;
+  padding:8px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.ar-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ar-btn.on{box-shadow:0 0 0 4px #00b894,0 6px 0 rgba(0,0,0,.25)}
+@media (max-width:560px){.arcade{grid-template-columns:repeat(3,1fr);gap:12px 6px}.ar-btn{width:66px;height:66px;padding:6px}.ar-wrap{font-size:12.5px}}
+
 /* ---------- Minispiel (nur Version B, Bias-Frage) ---------- */
 .game{position:relative;height:340px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 30% 20%,#2b1f63,#140f33);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 @media (max-width:560px){.game{height:300px}}
@@ -587,6 +657,7 @@ const BADGES = {
   ghost:     { ic: '👻', name: 'Geisterjäger',      desc: 'Den Geist im Ziel geschlagen' },
   feedback:  { ic: '💬', name: 'Feedback-Profi',    desc: 'Teil 2 erreicht' },
   nojoker:   { ic: '💯', name: 'Volle Ladung',      desc: 'Keine Frage übersprungen' },
+  gamer:     { ic: '🕹️', name: 'Spielkind',         desc: '5 Minispiele gemeistert' },
   finish:    { ic: '🏆', name: 'Ziel erreicht',     desc: 'Umfrage abgeschlossen' }
 };
 const LEVELS = [[0,'Neuling'],[40,'Bummler:in'],[100,'Schnäppchenjäger:in'],[180,'Einkaufsprofi'],[280,'Shopping-Held:in'],
@@ -897,7 +968,7 @@ function rewardAnswer(q, anchor){
   let pts = Math.round(10 * m);
   if (q.type === 'text') pts += Math.min(15, Math.floor(String(st.answer).trim().length / 8));
   addPoints(pts, m > 1 ? `answer_x${m}` : 'answer', anchor);
-  if (q.type !== 'text' && !q.bias && st.timeMs < BLITZ_MS) {
+  if (q.type !== 'text' && !q.bias && !q.game && st.timeMs < BLITZ_MS) {
     S.blitzCount++; save();
     ev('blitz_bonus', q.id, { ms: Math.round(st.timeMs), count: S.blitzCount });
     setTimeout(() => { addPoints(5, 'blitz', anchor); floatText('⚡ Blitz!', $('#combo'), '#f2a600'); }, 300);
@@ -1080,6 +1151,243 @@ function startGame(q, box, gs, st, showResult){
 function stopGame(){ if (game) { cancelAnimationFrame(game.raf); game.cleanup(); game = null; } }
 
 /* ======================================================================
+   Faire Minispiele (nur Version B)
+   ----------------------------------------------------------------------
+   Anders als das Bias-Spiel sind diese Spiele bewusst FAIR gebaut: alle
+   Optionen sind gleich groß, gleich weit entfernt und ohne Zeitdruck
+   erreichbar; die Antwort kann jederzeit kostenlos geändert werden.
+   Welche Frage welches Spiel bekommt, steht im Fragebogen unter "game".
+   ====================================================================== */
+const MG_COLORS = ['#6a4ce2','#ee7fac','#f2a600','#00b894','#257de0','#f47230','#8b5cf6'];
+const mgEv = (q, type, detail = {}) => ev('minigame_' + type, q.id, { game: q.game, ...detail });
+function mgLabel(q, v){
+  if (v === null || v === undefined) return null;
+  if (q.type === 'scale') return DEF.scale5[v - 1];
+  if (q.type === 'slider') return v + ' ' + (q.unit || '');
+  if (Array.isArray(v)) return v.map(x => (q.options.find(o => o.v === x) || {}).l).join(', ');
+  return (q.options.find(o => o.v === v) || {}).l;
+}
+function mgShow(q, host){
+  const r = $('#mgRes', host); if (!r) return;
+  const l = mgLabel(q, qst(q.id).answer);
+  r.innerHTML = l ? `✅ Deine Antwort: <b>${esc(l)}</b>` : '<span class="muted">Noch keine Antwort gewählt</span>';
+}
+function mgDone(q, value, el, host){
+  setAnswer(q, value, { via: 'minigame_' + q.game });
+  mgEv(q, 'done', { value });
+  SFX.coin(); burst(el, 16);
+  S.mgDone = S.mgDone || {};
+  if (!S.mgDone[q.id] && isAnswered(q, value)) {
+    S.mgDone[q.id] = true; save();
+    setTimeout(() => addPoints(5, 'minigame_' + q.game, el), 250);
+    if (Object.keys(S.mgDone).length >= 5) earn('gamer');
+  }
+  mgShow(q, host);
+}
+const mgIntro = (title, how) => `<p class="hint mg-how">🎮 <b>${title}</b> ${how}</p>`;
+
+const MINI = {
+  /* Greifautomat – Einfachauswahl */
+  claw(q, body, st){
+    const opts = q.options, n = opts.length;
+    body.innerHTML = mgIntro('Greifautomat!', 'Fahre den Greifer mit ◀ ▶ über deine Antwort (oder tippe die Kapsel an) und drücke „Greifen!“.') +
+      `<div class="claw-box"><div class="claw" id="claw"><div class="rope"></div><div class="hook">🪝</div></div>
+        <div class="caps" style="grid-template-columns:repeat(${n},1fr)">${opts.map((o, i) =>
+          `<button type="button" class="cap" data-i="${i}" data-track="mg_claw_capsule" style="--c:${MG_COLORS[i]}"><span class="ball"></span><span class="lbl">${esc(o.l)}</span></button>`).join('')}</div></div>
+      <div class="mg-ctrl"><button class="btn secondary" type="button" id="cl" data-track="mg_claw_left" aria-label="Greifer nach links">◀</button>
+        <button class="btn" type="button" id="cg" data-track="mg_claw_grab">🪝 Greifen!</button>
+        <button class="btn secondary" type="button" id="cr" data-track="mg_claw_right" aria-label="Greifer nach rechts">▶</button></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    // Kein voreingestelltes Ziel: Der Greifer parkt mittig zwischen den Kapseln (keine Anker-Wirkung).
+    let pos = st.answer !== null ? opts.findIndex(o => o.v === st.answer) : null;
+    let busy = false;
+    const claw = $('#claw', body), caps = [...body.querySelectorAll('.cap')], grab = $('#cg', body);
+    const place = () => {
+      claw.style.left = `calc(${pos === null ? 50 : (pos + .5) / n * 100}% - 28px)`;
+      caps.forEach((c, i) => c.classList.toggle('aim', i === pos)); grab.disabled = pos === null;
+    };
+    const move = (d, how) => {
+      if (busy) return;
+      pos = pos === null ? (d < 0 ? Math.ceil(n / 2) - 1 : Math.floor(n / 2)) : Math.min(n - 1, Math.max(0, pos + d));
+      place(); SFX.tick(); mgEv(q, 'action', { move: how, pos });
+    };
+    $('#cl', body).onclick = () => move(-1, 'left');
+    $('#cr', body).onclick = () => move(1, 'right');
+    caps.forEach((c, i) => c.onclick = () => { if (busy) return; pos = i; place(); SFX.tick(); mgEv(q, 'action', { move: 'tap', pos }); });
+    grab.onclick = () => {
+      if (busy || pos === null) return; busy = true;
+      mgEv(q, 'action', { grab: pos });
+      claw.classList.add('drop');
+      setTimeout(() => {
+        caps.forEach(c => c.classList.remove('got')); caps[pos].classList.add('got');
+        claw.classList.remove('drop');
+        mgDone(q, opts[pos].v, caps[pos], body); busy = false;
+      }, REDUCED ? 50 : 650);
+    };
+    caps.forEach((c, i) => c.classList.toggle('got', opts[i].v === st.answer));
+    place(); mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Regal-Wurf – Skala 1–5 (Drag & Drop oder Tippen) */
+  shelf(q, body, st){
+    body.innerHTML = mgIntro('Ab ins Regal!', 'Zieh die Einkaufstüte in das Regal, das am besten passt – oder tippe einfach auf ein Regal.') +
+      `<div class="shelf-box"><div class="bag-home" id="bagHome"><div class="bag" id="bag" data-track="mg_shelf_bag" role="img" aria-label="Einkaufstüte">🛍️</div></div>
+        <div class="shelves">${DEF.scale5.map((l, i) =>
+          `<button type="button" class="shelf" data-v="${i + 1}" data-track="mg_shelf" style="--c:${MG_COLORS[i]}"><span class="slot"></span><span class="sl">${esc(l)}</span></button>`).join('')}</div></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const bag = $('#bag', body), shelves = [...body.querySelectorAll('.shelf')];
+    const put = (v, how) => {
+      const sh = shelves[v - 1];
+      shelves.forEach(s => s.classList.toggle('on', s === sh));
+      sh.querySelector('.slot').appendChild(bag);
+      bag.classList.remove('pop'); void bag.offsetWidth; bag.classList.add('pop');
+      mgEv(q, 'action', { drop: v, how });
+      mgDone(q, v, sh, body);
+    };
+    shelves.forEach(sh => sh.onclick = () => put(+sh.dataset.v, 'tap'));
+    // Ziehen mit Maus oder Finger
+    let drag = null;
+    bag.addEventListener('pointerdown', e => {
+      e.preventDefault(); bag.setPointerCapture(e.pointerId);
+      const r = bag.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      bag.classList.add('dragging'); bag.style.left = r.left + 'px'; bag.style.top = r.top + 'px';
+      mgEv(q, 'action', { drag: 'start' });
+    });
+    bag.addEventListener('pointermove', e => { if (!drag) return; bag.style.left = (e.clientX - drag.dx) + 'px'; bag.style.top = (e.clientY - drag.dy) + 'px'; });
+    bag.addEventListener('pointerup', e => {
+      if (!drag) return; drag = null;
+      bag.classList.remove('dragging'); bag.style.left = bag.style.top = '';
+      bag.style.visibility = 'hidden';
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      bag.style.visibility = '';
+      const sh = hit && hit.closest && hit.closest('.shelf');
+      if (sh) put(+sh.dataset.v, 'drag');
+      else mgEv(q, 'action', { drag: 'miss' });
+    });
+    if (st.answer) { const sh = shelves[st.answer - 1]; sh.classList.add('on'); sh.querySelector('.slot').appendChild(bag); }
+    mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Korb füllen – Schieberegler 0–100 % (gedrückt halten + Feinjustierung) */
+  jar(q, body, st){
+    body.innerHTML = mgIntro('Füll den Online-Korb!', 'Tippe in den Korb auf die passende Höhe – oder halte den Knopf gedrückt, bis er voll genug ist. Mit −/+ feinjustieren.') +
+      `<div class="jar-box"><div class="jar-scale"><span>100 %</span><span>50 %</span><span>0 %</span></div>
+        <div class="jar" id="jar"><div class="jar-fill" id="jf"></div><div class="jar-val" id="jv"></div></div></div>
+      <div class="mg-ctrl"><button class="btn secondary" type="button" id="jm" data-track="mg_jar_minus">−${q.step || 5}</button>
+        <button class="btn" type="button" id="jh" data-track="mg_jar_hold">🛒 Gedrückt halten</button>
+        <button class="btn secondary" type="button" id="jp" data-track="mg_jar_plus">+${q.step || 5}</button></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const step = q.step || 5;
+    let v = st.answer, timer = null, holdFrom = null;
+    const draw = () => { $('#jf', body).style.height = (v || 0) + '%'; $('#jv', body).textContent = v === null ? '?' : v + ' %'; };
+    const commit = how => { v = Math.max(q.min, Math.min(q.max, Math.round(v / step) * step)); draw(); mgEv(q, 'action', { set: v, how }); mgDone(q, v, $('#jar', body), body); };
+    const start = () => {
+      if (timer) return;
+      holdFrom = v; if (v === null || v >= q.max) v = 0;
+      timer = setInterval(() => { v = Math.min(q.max, v + 1); draw(); if (v % 10 === 0) SFX.tick(); }, 30);
+      mgEv(q, 'action', { hold: 'start', from: holdFrom });
+    };
+    const stop = () => { if (!timer) return; clearInterval(timer); timer = null; commit('hold'); };
+    const hb = $('#jh', body);
+    hb.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => hb.addEventListener(t, stop));
+    hb.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+    hb.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+    hb.addEventListener('contextmenu', e => e.preventDefault());
+    // Fairness: Jeder Wert ist auch direkt durch Antippen/Ziehen im Korb erreichbar (gleicher Aufwand für alle Werte).
+    const jar = $('#jar', body); let jdrag = false;
+    const fromY = e => { const r = jar.getBoundingClientRect(); v = Math.max(0, Math.min(100, (r.bottom - e.clientY) / r.height * 100)); draw(); };
+    jar.addEventListener('pointerdown', e => { e.preventDefault(); jdrag = true; jar.setPointerCapture(e.pointerId); fromY(e); });
+    jar.addEventListener('pointermove', e => { if (jdrag) fromY(e); });
+    jar.addEventListener('pointerup', () => { if (!jdrag) return; jdrag = false; commit('tap'); });
+    $('#jm', body).onclick = () => { v = (v ?? 0) - step; commit('minus'); };
+    $('#jp', body).onclick = () => { v = (v ?? 0) + step; commit('plus'); };
+    draw(); mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Karten ausspielen – Einfachauswahl */
+  cards(q, body, st){
+    const opts = q.options, n = opts.length, suits = ['♠️','♥️','♦️','♣️','⭐','🌙','☀️'];
+    body.innerHTML = mgIntro('Spiel deine Karte!', 'Tippe die Karte an, die am besten passt – sie wird auf den Tisch gespielt.') +
+      `<div class="card-table" id="ctab"><span class="muted">Tisch</span></div>
+      <div class="hand">${opts.map((o, i) =>
+        `<button type="button" class="pcard" data-v="${esc(o.v)}" data-track="mg_card" style="--c:${MG_COLORS[i]}"><span class="suit">${suits[i]}</span><span class="cl">${esc(o.l)}</span></button>`).join('')}</div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const cards = [...body.querySelectorAll('.pcard')], tab = $('#ctab', body);
+    const show = v => {
+      cards.forEach(c => c.classList.toggle('played', c.dataset.v === v));
+      const i = opts.findIndex(o => o.v === v);
+      tab.innerHTML = i < 0 ? '<span class="muted">Tisch</span>' : `<div class="pcard big flip" style="--c:${MG_COLORS[i]}"><span class="suit">${suits[i]}</span><span class="cl">${esc(opts[i].l)}</span></div>`;
+    };
+    cards.forEach(c => c.onclick = () => { show(c.dataset.v); mgEv(q, 'action', { play: c.dataset.v }); mgDone(q, c.dataset.v, tab, body); });
+    if (st.answer) show(st.answer);
+    mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Einkaufswagen befüllen – Mehrfachauswahl */
+  cart(q, body, st){
+    const icons = ['⭐','📊','🧪','👨‍👩‍👧','📱','🏬','🙈','📦'];
+    body.innerHTML = mgIntro('Ab in den Wagen!', 'Tippe auf Produkte, um sie in den Einkaufswagen zu werfen. Nochmal antippen nimmt sie wieder heraus.') +
+      `<div class="cart-area"><div class="prods">${q.options.map((o, i) =>
+        `<button type="button" class="prod" data-v="${esc(o.v)}" data-track="mg_cart_item" style="--c:${MG_COLORS[i % MG_COLORS.length]}"><span class="pi">${icons[i % icons.length]}</span><span class="pl">${esc(o.l)}</span></button>`).join('')}</div>
+        <div class="trolley" id="trol"><div class="tro-in" id="troIn"></div><div class="tro-ic">🛒</div></div></div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const prods = [...body.querySelectorAll('.prod')], troIn = $('#troIn', body), trol = $('#trol', body);
+    const sync = () => {
+      const a = Array.isArray(st.answer) ? st.answer : [];
+      prods.forEach(p => p.classList.toggle('in', a.includes(p.dataset.v)));
+      troIn.innerHTML = a.map(v => { const i = q.options.findIndex(o => o.v === v); return `<span title="${esc(q.options[i].l)}">${icons[i % icons.length]}</span>`; }).join('');
+    };
+    const fly = (from, emoji) => {
+      if (REDUCED) return;
+      const a = from.getBoundingClientRect(), b = trol.getBoundingClientRect();
+      const s = document.createElement('div'); s.className = 'fly-stk'; s.textContent = emoji;
+      s.style.left = a.left + a.width / 2 + 'px'; s.style.top = a.top + 'px';
+      s.style.setProperty('--tx', (b.left + b.width / 2 - a.left - a.width / 2) + 'px'); s.style.setProperty('--ty', (b.top + 10 - a.top) + 'px');
+      document.body.appendChild(s); setTimeout(() => s.remove(), 900);
+    };
+    prods.forEach((p, i) => p.onclick = () => {
+      let a = Array.isArray(st.answer) ? [...st.answer] : [];
+      const add = !a.includes(p.dataset.v);
+      a = add ? [...a, p.dataset.v] : a.filter(x => x !== p.dataset.v);
+      a = q.options.map(o => o.v).filter(x => a.includes(x));
+      if (add) fly(p, icons[i % icons.length]);
+      mgEv(q, 'action', { [add ? 'add' : 'remove']: p.dataset.v, count: a.length });
+      mgDone(q, a.length ? a : null, trol, body); sync();
+    });
+    sync(); mgShow(q, body); mgEv(q, 'start');
+  },
+
+  /* Arcade-Tasten – Einfachauswahl (½ Sekunde gedrückt halten) */
+  arcade(q, body, st){
+    const HOLD = 500;
+    body.innerHTML = mgIntro('Arcade-Tasten!', 'Halte die passende Taste gedrückt, bis der Ring voll ist.') +
+      `<div class="arcade">${q.options.map((o, i) =>
+        `<div class="ar-wrap"><button type="button" class="ar-btn" data-v="${esc(o.v)}" data-track="mg_arcade_btn" style="--c:${MG_COLORS[i]};--p:0" aria-label="${esc(o.l)}"></button><span class="arl">${esc(o.l)}</span></div>`).join('')}</div>
+      <div class="mg-result" id="mgRes"></div>`;
+    const btns = [...body.querySelectorAll('.ar-btn')];
+    const mark = () => btns.forEach(b => b.classList.toggle('on', b.dataset.v === st.answer));
+    btns.forEach(b => {
+      let t0 = null, raf = null;
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / HOLD); b.style.setProperty('--p', p);
+        if (p >= 1) { t0 = null; b.style.setProperty('--p', 0); mgEv(q, 'action', { press: b.dataset.v }); mgDone(q, b.dataset.v, b, body); mark(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      const start = () => { if (t0 !== null) return; t0 = performance.now(); raf = requestAnimationFrame(tick); };
+      const stop = () => { if (t0 === null) return; cancelAnimationFrame(raf); t0 = null; b.style.setProperty('--p', 0); mgEv(q, 'action', { early_release: b.dataset.v }); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ty => b.addEventListener(ty, stop));
+      b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+      b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    });
+    mark(); mgShow(q, body); mgEv(q, 'start');
+  }
+};
+
+/* ======================================================================
    Darstellung
    ====================================================================== */
 const card = $('#card');
@@ -1161,6 +1469,7 @@ function renderQuestion(){
     </div>`;
   const body = $('#qbody');
   if (B && q.bias) renderGame(q, body);
+  else if (B && q.game && MINI[q.game]) MINI[q.game](q, body, st);
   else if (q.type === 'single' || q.type === 'multi') renderChoice(q, body, st);
   else if (q.type === 'scale') renderScale(q, body, st);
   else if (q.type === 'slider') renderSlider(q, body, st);
@@ -1324,7 +1633,7 @@ function renderEnd(){
     <h1>${B ? '🏆 Geschafft – vielen Dank!' : 'Vielen Dank für deine Teilnahme!'}</h1>
     ${B ? endCert() : ''}
     <p>Deine Antworten wurden gespeichert.</p>
-    <div class="debrief"><b>Hinweis zum Experiment:</b> Von dieser Umfrage gibt es zwei Versionen mit exakt denselben Fragen – eine klassische und eine spielerische mit Punkten, Levels, Combos, Abzeichen, Quests, Schatztruhen, Glücksrad und Rennen gegen einen Geist. Alle Teilnehmenden werden zufällig einer Version zugeteilt; du hast <b>Version ${S.variant} (${B ? 'spielerisch' : 'klassisch'})</b> gesehen. Verglichen wird, wie sich spielerische Elemente auf Motivation und Antwortqualität auswirken. In der spielerischen Version wurde eine Frage bewusst als Minispiel umgesetzt, bei dem manche Antworten leichter „zu fangen“ waren – so lässt sich messen, wie stark schlecht umgesetzte Spielelemente Ergebnisse verzerren.</div>
+    <div class="debrief"><b>Hinweis zum Experiment:</b> Von dieser Umfrage gibt es zwei Versionen mit exakt denselben Fragen – eine klassische und eine spielerische mit Punkten, Levels, Combos, Abzeichen, Quests, Schatztruhen, Glücksrad und Rennen gegen einen Geist. Alle Teilnehmenden werden zufällig einer Version zugeteilt; du hast <b>Version ${S.variant} (${B ? 'spielerisch' : 'klassisch'})</b> gesehen. Verglichen wird, wie sich spielerische Elemente auf Motivation und Antwortqualität auswirken. In der spielerischen Version waren mehrere Fragen als Minispiele umgesetzt. Eine davon war bewusst unfair gebaut: Manche Antworten waren leichter „zu fangen“ als andere – so lässt sich messen, wie stark schlecht umgesetzte Spielelemente Ergebnisse verzerren.</div>
     <p class="small">Dein Teilnahme-Code: <span class="code">${code}</span> – falls du später die Löschung deiner Antworten wünschst.</p>
     <p class="small" id="syncState"></p>`;
   if (B && !S.milestones.includes('end_conf')) { S.milestones.push('end_conf'); save(); confetti(140); }

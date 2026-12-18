@@ -498,7 +498,8 @@ function renderGami(C){
     badge_panel_open: 'Abzeichen-Übersicht geöffnet', quests_panel_open: 'Quest-Übersicht geöffnet', quest_complete: 'Quest erfüllt', quest_toast_click: 'Quest-Hinweis angeklickt',
     sticker_album_open: 'Sticker-Album geöffnet', chest_shown: 'Schatztruhe angezeigt', chest_open: 'Schatztruhe geöffnet', chest_skip: 'Schatztruhe ignoriert',
     wheel_spin: 'Glücksrad gedreht', wheel_skip: 'Glücksrad ausgelassen', mascot_click: 'Maskottchen angeklickt', sound_toggle: 'Ton umgeschaltet',
-    milestone: 'Meilenstein erreicht', game_start: 'Minispiel gestartet', game_replay: 'Minispiel wiederholt' };
+    milestone: 'Meilenstein erreicht', game_start: 'Bias-Minispiel gestartet', game_replay: 'Bias-Minispiel wiederholt',
+    minigame_start: 'Faires Minispiel gestartet', minigame_action: 'Aktion in fairem Minispiel', minigame_done: 'Antwort per fairem Minispiel gesetzt' };
   const gxRows = Object.entries(GX).map(([k, label]) => { const c = reached.map(s => s.events.filter(e => e.event_type === k).length);
     return `<tr><td>${label} <span class="muted small">${k}</span></td><td class="n">${pct(c.filter(x => x > 0).length, reached.length)}</td><td class="n">${nf(mean(c), 2)}</td></tr>`; }).join('');
   const ghostEnd = comp.map(s => s.events.find(e => e.event_type === 'complete')?.detail?.ghost_lead).filter(x => x != null);
@@ -537,7 +538,7 @@ function renderAnswers(C){
     }
     const t = distTable(q, sA, sB);
     const c = q.type === 'multi' ? null : chisq([t.cA, t.cB]);
-    return `<div class="q"><div class="qhead"><b>${q.id}</b><span>${esc(q.text)}</span>${q.bias ? '<span class="tag bias">Bias-Frage</span>' : ''}${q.attention !== undefined ? '<span class="tag">Aufmerksamkeitstest</span>' : ''}
+    return `<div class="q"><div class="qhead"><b>${q.id}</b><span>${esc(q.text)}</span>${q.bias ? '<span class="tag bias">Bias-Frage</span>' : ''}${q.game ? `<span class="tag">B: faires Minispiel (${q.game})</span>` : ''}${q.attention !== undefined ? '<span class="tag">Aufmerksamkeitstest</span>' : ''}
       ${c ? `<span class="muted small">Chi² p = ${pfmt(c.p)}</span>` : ''}</div>${barsHTML(t, q.type === 'multi')}</div>`;
   }).join('');
   $('#secAnswers').innerHTML = `<h2>Antwortverteilungen je Frage</h2>${legendHTML}${blocks}`;
@@ -569,7 +570,7 @@ function tables(C){
   const events = C.all.flatMap(s => s.events.filter(e => !e.question_id || ids.has(e.question_id) || !C.exBias).map(e => ({ ...e, variant: s.variant, detail: e.detail === null ? '' : JSON.stringify(e.detail) })));
   const sessions = C.all.map(s => ({ id: s.id, code: s.code, variant: s.variant, forced_variant: s.forced, started_at: s.started_at, ended_at: s.ended_at || '', completed: s.completed,
     duration_ms: s.duration_ms ?? '', device_type: s.device_type, viewport: s.viewport, touch: s.touch, reduced_motion: s.reduced_motion, app_version: s.app_version }));
-  const codebook = QS.map(q => ({ question_id: q.id, section: q.section, type: q.type, bias_question: !!q.bias, excluded_in_export: C.exBias && !!q.bias, text: q.text,
+  const codebook = QS.map(q => ({ question_id: q.id, section: q.section, type: q.type, bias_question: !!q.bias, minigame_b: q.bias ? 'catch (unfair)' : (q.game || ''), excluded_in_export: C.exBias && !!q.bias, text: q.text,
     options: q.type === 'scale' ? DEF.scale5.map((l, i) => `${i + 1}=${l}`).join(' | ') : (q.options || []).map(o => `${o.v}=${o.l}`).join(' | ') }));
   return { Teilnahmen_breit: wide, Antworten_lang: responses, Paradata_Events: events, Sessions: sessions, Codebuch: codebook };
 }
